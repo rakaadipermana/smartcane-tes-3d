@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsitektur Mekanis &amp; Packaging 3D/2D — Smart Cane AIoT "TemanJalan" (Team REEL)</title>
+<style>
+  :root {
+    --bg-deep: #070d19;
+    --bg-panel: #0d1628;
+    --bg-card: #111d35;
+    --bg-card-hover: #162544;
+    --border: rgba(125, 178, 255, 0.18);
+    --border-strong: rgba(56, 189, 248, 0.45);
+    --text-main: #e6eefc;
+    --text-muted: #93a7c7;
+    --text-dim: #647b9e;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --orange: #fb923c;
+    --grid-line: rgba(56, 189, 248, 0.06);
+    --mono: 'Consolas', 'SFMono-Regular', 'Liberation Mono', Menlo, monospace;
+    --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(7, 13, 25, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1580px;
+    margin: 0 auto;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9 55%, #34d399);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 15px;
+    color: #04111f;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #f8fbff;
+  }
+
+  .brand-title p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .spec-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 26, 48, 0.85);
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  .pill.cyan { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; background: rgba(14, 165, 233, 0.12); }
+  .pill.emerald { border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+  .pill.amber { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; background: rgba(245, 158, 11, 0.12); }
+
+  /* Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 1580px;
+    margin: 12px auto 0;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(15, 26, 48, 0.72);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-main);
+    border-color: var(--border-strong);
+    background: rgba(22, 37, 68, 0.9);
+  }
+
+  .tab-btn.active {
+    color: #04111f;
+    background: linear-gradient(135deg, #38bdf8, #22d3ee);
+    border-color: #7dd3fc;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+  }
+
+  .tab-kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  /* Main Container */
+  .app-main {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 16px 20px 44px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ==================== TAB 1: 3D STUDIO ==================== */
+  .studio-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 1120px) {
+    .studio-layout { grid-template-columns: 1fr; }
+  }
+
+  .viewport-shell {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(10, 18, 34, 0.95);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .tool-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-right: 4px;
+  }
+
+  .cad-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(17, 29, 53, 0.9);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .cad-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.15);
+    color: #fff;
+  }
+
+  .cad-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: var(--cyan);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+
+  .cad-btn.toggle-on {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: var(--emerald);
+    color: #6ee7b7;
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(14, 116, 144, 0.16), transparent 64%),
+      linear-gradient(180deg, #071020 0%, #050a14 100%);
+    user-select: none;
+    touch-action: none;
+  }
+
+  @media (max-width: 760px) {
+    .canvas-stage { height: 430px; }
+  }
+
+  #cadCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #cadCanvas:active { cursor: grabbing; }
+
+  .hud-top-left {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hud-chip {
+    background: rgba(7, 13, 25, 0.82);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #bae6fd;
+    backdrop-filter: blur(6px);
+  }
+
+  .hud-bottom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(10, 18, 34, 0.95);
+    border-top: 1px solid var(--border);
+  }
+
+  .explode-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 320px;
+  }
+
+  .explode-control label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .explode-slider {
+    flex: 1;
+    accent-color: #fbbf24;
+    cursor: pointer;
+    height: 6px;
+  }
+
+  .explode-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #fde68a;
+    min-width: 40px;
+    text-align: right;
+    font-weight: 700;
+  }
+
+  .zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hover-tip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(7, 13, 25, 0.95);
+    border: 1px solid var(--cyan);
+    color: #e0f2fe;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    display: none;
+    z-index: 10;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Inspector Sidebar */
+  .inspector-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .zone-badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .zone-badge.pocket {
+    border-color: rgba(251, 146, 60, 0.55);
+    color: #fdba74;
+    background: rgba(249, 115, 22, 0.14);
+  }
+  .zone-badge.front {
+    border-color: rgba(167, 139, 250, 0.55);
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.15);
+  }
+  .zone-badge.rear {
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+  }
+
+  .insp-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .insp-kv {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 6px 10px;
+    margin: 10px 0;
+    font-size: 12.5px;
+  }
+
+  .insp-k {
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .insp-v {
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .insp-rule {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--cyan);
+    font-size: 12.5px;
+    color: #dbeafe;
+  }
+
+  .insp-rule strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+
+  .comp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .comp-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(17, 29, 53, 0.72);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    color: var(--text-main);
+    font-family: var(--sans);
+    font-size: 12.5px;
+  }
+
+  .comp-item:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    background: var(--bg-card-hover);
+  }
+
+  .comp-item.active {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.18);
+  }
+
+  .comp-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .comp-item-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .comp-item-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .comp-item-dim {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* ==================== TAB 2: 2D BLUEPRINTS ==================== */
+  .bp-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .bp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 980px) {
+    .bp-grid { grid-template-columns: 1fr; }
+  }
+
+  .bp-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bp-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  .bp-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    background: rgba(10, 18, 34, 0.94);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bp-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f0f9ff;
+  }
+
+  .bp-card-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .bp-svg-wrap {
+    padding: 12px;
+    background:
+      linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      #060c18;
+    background-size: 20px 20px;
+    cursor: zoom-in;
+    transition: background-color 0.2s;
+  }
+
+  .bp-svg-wrap:hover {
+    background-color: #081224;
+  }
+
+  .bp-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .bp-foot {
+    padding: 10px 16px;
+    background: rgba(11, 20, 38, 0.85);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  /* Lightbox Modal for SVG Zoom */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 16, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: min(1320px, 96vw);
+    max-height: 92vh;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 16, 30, 0.96);
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow: auto;
+    background: #060c18;
+  }
+  .modal-body svg { width: 100%; height: auto; display: block; }
+
+  /* ==================== TAB 3: GUIDE & SPECS ==================== */
+  .guide-section {
+    margin-bottom: 24px;
+  }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid var(--border-strong);
+    color: var(--cyan);
+  }
+
+  .sec-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fbff;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  .compare-card {
+    background: var(--bg-panel);
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+  }
+
+  .compare-card.bad {
+    border-color: rgba(251, 113, 133, 0.42);
+    background: linear-gradient(180deg, rgba(251, 113, 133, 0.08), var(--bg-panel) 40%);
+  }
+
+  .compare-card.good {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.1), var(--bg-panel) 40%);
+  }
+
+  .compare-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .compare-card.bad .compare-tag { background: rgba(251, 113, 133, 0.18); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45); }
+  .compare-card.good .compare-tag { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+
+  .compare-card h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .bullet-list li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--text-main);
+  }
+
+  .bullet-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 4px;
+    color: var(--cyan);
+  }
+  .compare-card.bad .bullet-list li::before { content: "✕"; color: var(--rose); }
+  .compare-card.good .bullet-list li::before { content: "✓"; color: var(--emerald); }
+
+  .cards-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 1100px) { .cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .cards-4 { grid-template-columns: 1fr; } }
+
+  .pipe-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pipe-card .big-dim {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cyan);
+    line-height: 1.2;
+  }
+
+  .pipe-card .store-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    padding: 3px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+
+  .math-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) { .math-grid { grid-template-columns: 1fr; } }
+
+  .math-card {
+    background: linear-gradient(160deg, rgba(14, 165, 233, 0.1), var(--bg-panel) 55%);
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 16px;
+  }
+
+  .formula-box {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #7dd3fc;
+    background: rgba(5, 10, 22, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin: 9px 0;
+  }
+
+  .pass-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .comp-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+  @media (max-width: 1100px) { .comp-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .comp-cards-grid { grid-template-columns: 1fr; } }
+
+  .spec-comp-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .spec-comp-card.pocket-card {
+    border-color: rgba(251, 146, 60, 0.55);
+    background: linear-gradient(155deg, rgba(249, 115, 22, 0.12), var(--bg-panel) 60%);
+  }
+
+  .spec-comp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .spec-comp-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: #04111f;
+    background: var(--cyan);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .pocket-card .spec-comp-num { background: var(--orange); }
+
+  .spec-comp-dim {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #fde68a;
+  }
+
+  .spec-comp-card h4 {
+    font-size: 14px;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+
+  .spec-comp-card p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .scope-lock-banner {
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 11px;
+    background: rgba(52, 211, 153, 0.09);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    font-size: 13px;
+    color: #d1fae5;
+  }
+
+  /* Step-by-step assembly list */
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .steps-list { grid-template-columns: 1fr; } }
+
+  .step-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 16px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    transition: border-color 0.2s, opacity 0.2s;
+  }
+
+  .step-card.checked {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: rgba(16, 185, 129, 0.07);
+  }
+
+  .step-check {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    accent-color: #34d399;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .step-body h4 {
+    font-size: 14px;
+    color: #f8fbff;
+    margin-bottom: 5px;
+  }
+
+  .step-body p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .step-warn {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #fde68a;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #070d19; }
+  ::-webkit-scrollbar-thumb { background: #1e3357; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2d4c80; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand-wrap">
+      <div class="brand-badge">TJ</div>
+      <div class="brand-title">
+        <h1>Smart Cane AIoT "TemanJalan" — Blueprint Mekanis 3D &amp; 2D</h1>
+        <p>Team REEL · SIC Batch 8 · Arsitektur Packaging Paralon Final (Satuan cm · Offline Self-Contained)</p>
+      </div>
+    </div>
+    <div class="spec-pills">
+      <span class="pill cyan">Model Miring 135° (Tee-Y 45°)</span>
+      <span class="pill emerald">Gagang Ø 4,8 / 4,5 cm × 20 cm</span>
+      <span class="pill amber">10 Komponen Bodi + 1 Unit Saku</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tab-3d" role="tab" aria-selected="true">
+      <span>Visualisasi 3D Interaktif</span><span class="tab-kbd">1</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-2d" role="tab" aria-selected="false">
+      <span>Gambar Teknik 2D (6 POV)</span><span class="tab-kbd">2</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-guide" role="tab" aria-selected="false">
+      <span>Panduan Paralon, Model 135° &amp; Perakitan</span><span class="tab-kbd">3</span>
+    </button>
+  </nav>
+</header>
+
+<main class="app-main">
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: VISUALISASI 3D INTERAKTIF                                       -->
+  <!-- ====================================================================== -->
+  <section id="tab-3d" class="tab-panel active">
+    <div class="studio-layout">
+      <div class="viewport-shell">
+        <div class="toolbar">
+          <div class="btn-group">
+            <span class="tool-label">Sudut Cepat:</span>
+            <button class="cad-btn active" data-view="iso">Isometrik</button>
+            <button class="cad-btn" data-view="side">Samping</button>
+            <button class="cad-btn" data-view="top">Atas</button>
+            <button class="cad-btn" data-view="front">Depan</button>
+            <button class="cad-btn" data-view="back">Belakang</button>
+            <button class="cad-btn" data-view="bottom">Bawah</button>
+            <button class="cad-btn" data-view="handle">Fokus Gagang</button>
+          </div>
+          <div class="btn-group">
+            <button class="cad-btn toggle-on" id="btnXray">X-Ray Pipa PVC: ON</button>
+            <button class="cad-btn toggle-on" id="btnLabels">Label 3D: ON</button>
+            <button class="cad-btn toggle-on" id="btnBeams">Laser &amp; 135°: ON</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="cadCanvas"></canvas>
+          <div class="hud-top-left">
+            <div class="hud-chip" id="hudCam">POV: Isometrik · Drag 360° · Scroll Zoom · Klik Komponen</div>
+            <div class="hud-chip">Gagang Ø 4,8 / 4,5 cm × 20 cm · Leher Tee-Y 45° (135°) · Batang Bawah 90 cm (0 kabel)</div>
+          </div>
+          <div class="hover-tip" id="hoverTip"></div>
+        </div>
+
+        <div class="hud-bottom-bar">
+          <div class="explode-control">
+            <label for="explodeSlider">BONGKAR (EXPLODED VIEW):</label>
+            <input type="range" id="explodeSlider" class="explode-slider" min="0" max="100" value="0">
+            <span class="explode-val" id="explodeVal">0%</span>
+            <button class="cad-btn" id="btnExplode0">Rakit</button>
+            <button class="cad-btn" id="btnExplode55">55%</button>
+            <button class="cad-btn" id="btnExplode100">Bongkar</button>
+          </div>
+          <div class="zoom-controls">
+            <span class="tool-label">Zoom:</span>
+            <button class="cad-btn" id="btnZoomOut">−</button>
+            <button class="cad-btn" id="btnZoomReset">100%</button>
+            <button class="cad-btn" id="btnZoomIn">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector Sidebar -->
+      <aside class="inspector-col">
+        <div class="card" id="inspectorCard">
+          <div class="card-head">
+            <div class="card-title">Inspektor Komponen</div>
+            <span class="zone-badge" id="inspZoneBadge">Segmen Depan</span>
+          </div>
+          <div class="insp-name" id="inspName">ESP32 DevKit V1 + PCB #1 Rel Belah</div>
+          <div class="insp-kv">
+            <div class="insp-k">Ukuran</div>
+            <div class="insp-v" id="inspDim">5,1 × 2,8 × 1,3 cm (PCB Rel ~4,2 × 7,0 cm)</div>
+            <div class="insp-k">Posisi</div>
+            <div class="insp-v" id="inspPos">Segmen depan gagang (y PCB = -0,3 cm; puncak ESP32 = +1,4 cm)</div>
+            <div class="insp-k">Kelonggaran</div>
+            <div class="insp-v" id="inspFit">Chord 4,46 cm (PCB) &amp; 3,52 cm (ESP32, sisa napas 0,72 cm)</div>
+            <div class="insp-k">Fungsi</div>
+            <div class="insp-v" id="inspRole">Otak utama sensor, GPS, tombol, buzzer &amp; serial ke ESP32-CAM</div>
+          </div>
+          <div class="insp-rule">
+            <strong>Aturan Pasang Wajib</strong>
+            <span id="inspRule">Keping PCB #1 (3 × 7 cm) WAJIB dibelah 2 memanjang jadi Rel Kiri-Kanan (~4,2 × 7,0 cm) + Pin Header Female jarak antar baris 2,54 cm (11 lubang) agar kaki DevKit muat &amp; bisa dicabut untuk servis.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Daftar Komponen Final (10 Bodi + 1 Saku)</div>
+            <span class="tool-label">Klik Pilih</span>
+          </div>
+          <div class="comp-list" id="compList"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: GAMBAR TEKNIK 2D MULTI-POV (6 PANEL SVG ORTOGRAFIS PRESISI)     -->
+  <!-- ====================================================================== -->
+  <section id="tab-2d" class="tab-panel">
+    <div class="bp-intro">
+      <div>
+        <strong style="color:#f8fbff; font-size:15px;">Gambar Teknik 2D Ortografis Presisi (6 Sudut Pandang / POV)</strong>
+        <p style="color:var(--text-muted); font-size:12.5px; margin-top:2px;">Seluruh dimensi menggunakan satuan <strong>cm</strong> (kode pipa toko dalam kurung kecil). Klik pada panel blueprint mana saja untuk memperbesar layar penuh.</p>
+      </div>
+      <div class="spec-pills">
+        <span class="pill cyan">Skala Proporsional Eksak</span>
+        <span class="pill emerald">Chord Math Terverifikasi</span>
+      </div>
+    </div>
+
+    <div class="bp-grid">
+      <!-- POV 1: TAMPAK SAMPING (POTONGAN X-RAY MEMANJANG) -->
+      <article class="bp-card wide">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 1 — Tampak Samping (Potongan X-Ray Memanjang &amp; Geometri Sudut 135°)</div>
+            <div class="bp-card-sub">Potongan longitudinal penuh: Dop Belakang → Pipa Gagang 20 cm (Ø 4,8 / 4,5 cm) → Leher Tee-Y 45° → Reducer → Batang Bawah 90–95 cm</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov1">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov1">
+          <svg id="svg-pov1" viewBox="0 0 1200 470" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+              </marker>
+              <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+              </marker>
+              <linearGradient id="beamCyan" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="beamAmb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Scale note: 1 cm = 24 px. Handle x=0..20 cm -> X=140..620. Centerline Y=175. Inner radius 2.25cm=54px, Outer radius 2.4cm=57.6px -->
+            <!-- Centerline horizontal -->
+            <line x1="70" y1="175" x2="1080" y2="175" stroke="#38bdf8" stroke-opacity="0.28" stroke-dasharray="10 6" stroke-width="1"/>
+            <text x="985" y="167" fill="#38bdf8" font-size="11" opacity="0.85">SUMBU HORIZONTAL 0° (SEJAJAR JALAN)</text>
+
+            <!-- Laser & Camera Beams -->
+            <polygon points="815,152 1110,126 1110,178" fill="url(#beamCyan)"/>
+            <line x1="815" y1="196" x2="1115" y2="196" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrC)"/>
+            <text x="860" y="143" fill="#7dd3fc" font-size="11.5" font-weight="bold">ESP32-CAM: Pandang Lurus 0°</text>
+            <text x="855" y="213" fill="#38bdf8" font-size="11.5" font-weight="bold">VL53L0X #1: Laser Depan 0° (Halangan)</text>
+
+            <!-- VL53L0X #2 45 deg beam -->
+            <polygon points="755,248 935,428 892,444" fill="url(#beamAmb)"/>
+            <line x1="755" y1="248" x2="915" y2="408" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrA)"/>
+            <line x1="836" y1="329" x2="948" y2="268" stroke="#fbbf24" stroke-width="1.2"/>
+            <text x="954" y="264" fill="#fde68a" font-size="11.5" font-weight="bold">VL53L0X #2: Laser Miring 45°</text>
+            <text x="954" y="279" fill="#fde68a" font-size="10.5">(Deteksi Tangga Turun / Lubang)</text>
+
+            <!-- 135 deg Lower Shaft (Tee-Y 45 deg branch + Reducer + Shaft) -->
+            <!-- Branch originates at (670, 195), angles +45 deg down-right (dx=0.707, dy=0.707) -->
+            <g transform="translate(680,192) rotate(45)">
+              <!-- Tee-Y 45 branch collar -->
+              <rect x="0" y="-33" width="88" height="66" rx="4" fill="#172846" stroke="#7dd3fc" stroke-width="2"/>
+              <!-- Reducer 1.5" to 1/2" -->
+              <polygon points="88,-33 142,-16 142,16 88,33" fill="#1d3557" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="95" y="4" fill="#bae6fd" font-size="9.5" font-weight="bold">RED</text>
+              <!-- Lower Shaft (90-95 cm, broken line symbol to show long length) -->
+              <rect x="142" y="-13" width="130" height="26" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+              <!-- Break waves -->
+              <path d="M 272,-16 L 278,-5 L 270,5 L 276,16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M 284,-16 L 290,-5 L 282,5 L 288,16" fill="none" stroke="#38bdf8" stroke-width="2"/>
+              <rect x="288" y="-13" width="60" height="26" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+              <!-- Rubber tip -->
+              <rect x="348" y="-15" width="22" height="30" rx="5" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+              <!-- Shaft centerline -->
+              <line x1="0" y1="0" x2="365" y2="0" stroke="#34d399" stroke-dasharray="7 5" stroke-width="1.2"/>
+            </g>
+
+            <!-- Angle 135 deg arc -->
+            <path d="M 592,175 A 88,88 0 0,0 742,237" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrG)"/>
+            <rect x="572" y="252" width="106" height="36" rx="6" fill="#061224" stroke="#34d399" stroke-width="1.4"/>
+            <text x="625" y="268" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">SUDUT 135°</text>
+            <text x="625" y="282" text-anchor="middle" fill="#a7f3d0" font-size="9.5">(Leher Tee-Y 45°)</text>
+
+            <!-- Rear Removable Dop 1.5" (X=86..158) -->
+            <rect x="86" y="111" width="76" height="128" rx="8" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="2" stroke-dasharray="6 3"/>
+            <rect x="86" y="116" width="54" height="118" rx="5" fill="rgba(15,23,42,0.75)" stroke="#34d399" stroke-width="1.4"/>
+
+            <!-- Main Handle Pipe: 20 cm = 480 px (X=140..620), Outer Y=117.4..232.6, Inner Y=121..229 -->
+            <!-- Grip outer hint -->
+            <rect x="240" y="114" width="320" height="122" rx="4" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <!-- Pipe Outer Wall -->
+            <rect x="140" y="117" width="480" height="116" fill="rgba(56,189,248,0.09)" stroke="#7dd3fc" stroke-width="2.2"/>
+            <!-- Pipe Inner Cavity (Ø 4.5 cm = 108 px) -->
+            <rect x="140" y="121" width="480" height="108" fill="#081224" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1"/>
+
+            <!-- Front Tee-Y 45° Straight Body & Front Dop 1.5" (X=590..816) -->
+            <rect x="590" y="109" width="206" height="132" rx="6" fill="rgba(56,189,248,0.12)" stroke="#7dd3fc" stroke-width="2.2"/>
+            <rect x="620" y="118" width="174" height="114" fill="#081224" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+            <!-- Front flat Dop cap -->
+            <rect x="794" y="109" width="22" height="132" rx="4" fill="#172846" stroke="#7dd3fc" stroke-width="2"/>
+
+            <!-- 5 Ventilation holes Ø 0.3 cm on Tee-Y side -->
+            <g fill="#020617" stroke="#fbbf24" stroke-width="1.3">
+              <circle cx="722" cy="128" r="3.6"/>
+              <circle cx="736" cy="128" r="3.6"/>
+              <circle cx="750" cy="128" r="3.6"/>
+              <circle cx="764" cy="128" r="3.6"/>
+              <circle cx="778" cy="128" r="3.6"/>
+            </g>
+
+            <!-- ==================== INTERNAL 10 COMPONENTS ==================== -->
+            <!-- 10. TP4056 + Sakelar ON/OFF in Rear Dop -->
+            <rect x="92" y="138" width="46" height="24" rx="2" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/>
+            <rect x="82" y="144" width="12" height="12" rx="2" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1"/>
+            <text x="115" y="153" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">TP4056</text>
+            <!-- Sakelar ON/OFF -->
+            <rect x="92" y="178" width="28" height="32" rx="3" fill="#334155" stroke="#fb7185" stroke-width="1.5"/>
+            <rect x="82" y="185" width="11" height="18" rx="2" fill="#f43f5e"/>
+            <text x="106" y="220" text-anchor="middle" fill="#fda4af" font-size="8.5">ON/OFF</text>
+
+            <!-- 9. Holder + Baterai 18650 (7.6 x 2.1 cm -> 182 x 50 px) at bottom rear (X=154..336, Y=173..223) -->
+            <rect x="154" y="173" width="182" height="50" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.6"/>
+            <rect x="162" y="178" width="166" height="40" rx="16" fill="#059669" stroke="#6ee7b7" stroke-width="1.4"/>
+            <text x="245" y="202" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">BATERAI 18650 + HOLDER (7,6×2,1 cm)</text>
+
+            <!-- Foam insulation strip between 18650 and GPS -->
+            <rect x="160" y="161" width="172" height="8" rx="2" fill="#334155" stroke="#64748b" stroke-dasharray="3 2"/>
+
+            <!-- 5b. Antena Keramik GPS (2.5 x 0.6 cm -> 60 x 15 px) at TOP CEILING (X=170..230, Y=123..138) -->
+            <rect x="170" y="123" width="60" height="15" rx="2" fill="#d6b88d" stroke="#fde68a" stroke-width="1.5"/>
+            <rect x="180" y="138" width="40" height="4" fill="#94a3b8"/>
+            <text x="200" y="134" text-anchor="middle" fill="#1c1917" font-size="8" font-weight="bold">ANT GPS</text>
+
+            <!-- 5a. Modul GPS NEO-6M (3.6 x 0.5 cm -> 86 x 14 px) at upper rear (X=242..328, Y=131..146) -->
+            <rect x="242" y="131" width="86" height="15" rx="2" fill="#1e40af" stroke="#60a5fa" stroke-width="1.4"/>
+            <line x1="230" y1="133" x2="242" y2="137" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="285" y="142" text-anchor="middle" fill="#eff6ff" font-size="8.5" font-weight="bold">GPS NEO-6M</text>
+
+            <!-- 4 & 6. Keping PCB #2 Utuh (7.0 cm -> 168 px) at X=346..514, Y=188 -->
+            <rect x="346" y="188" width="168" height="8" rx="1" fill="#15803d" stroke="#4ade80" stroke-width="1.3"/>
+            <text x="430" y="210" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="bold">PCB #2 UTUH (3×7 cm)</text>
+            <!-- MT3608 + 2x R100k + Dioda -->
+            <rect x="352" y="167" width="86" height="21" rx="2" fill="#0369a1" stroke="#38bdf8" stroke-width="1.3"/>
+            <rect x="364" y="159" width="16" height="8" fill="#0f172a" stroke="#94a3b8"/>
+            <rect x="415" y="161" width="10" height="6" fill="#eab308"/>
+            <text x="395" y="181" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="bold">MT3608 + 2×R100k</text>
+            <!-- MPU6050 (2.1 cm -> 50 px) + X arrow -->
+            <rect x="452" y="173" width="52" height="15" rx="2" fill="#2563eb" stroke="#93c5fd" stroke-width="1.3"/>
+            <text x="478" y="183" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">MPU6050</text>
+            <line x1="458" y1="167" x2="498" y2="167" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrA)"/>
+            <text x="478" y="162" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="bold">X→</text>
+
+            <!-- 7. Buzzer Aktif (Ø1.2 x 0.95 cm -> 29 x 23 px) at upper middle X=384..413, Y=123..146 -->
+            <rect x="384" y="123" width="29" height="23" rx="3" fill="#0f172a" stroke="#a78bfa" stroke-width="1.6"/>
+            <text x="398" y="138" text-anchor="middle" fill="#ddd6fe" font-size="8" font-weight="bold">BUZ</text>
+            <!-- Sound holes on top wall -->
+            <line x1="391" y1="115" x2="391" y2="122" stroke="#a78bfa" stroke-width="2"/>
+            <line x1="398" y1="115" x2="398" y2="122" stroke="#a78bfa" stroke-width="2"/>
+            <line x1="405" y1="115" x2="405" y2="122" stroke="#a78bfa" stroke-width="2"/>
+
+            <!-- 8. 2x Tombol Pushbutton (2.0 cm apart = 48 px): SOS at X=486, Scan AI at X=534 -->
+            <!-- Tombol 2 SOS (textured) -->
+            <rect x="477" y="109" width="18" height="12" rx="3" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.5"/>
+            <rect x="479" y="121" width="14" height="10" fill="#334155"/>
+            <!-- Tombol 1 Scan AI -->
+            <rect x="525" y="109" width="18" height="12" rx="3" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/>
+            <rect x="527" y="121" width="14" height="10" fill="#334155"/>
+
+            <!-- 1. Keping PCB #1 Rel Belah (7.0 cm -> 168 px, X=522..690, Y=182) + Pin Header + ESP32 DevKit (5.1 cm -> 122 px, X=544..666) -->
+            <rect x="522" y="182" width="168" height="8" rx="1" fill="#16a34a" stroke="#86efac" stroke-width="1.4"/>
+            <!-- Pin Header Female -->
+            <rect x="546" y="162" width="118" height="20" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+            <!-- ESP32 DevKit V1 -->
+            <rect x="542" y="142" width="124" height="20" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+            <rect x="618" y="138" width="38" height="12" rx="1" fill="#cbd5e1" stroke="#64748b"/>
+            <text x="582" y="155" text-anchor="middle" fill="#e0f2fe" font-size="9.5" font-weight="bold">ESP32 DEVKIT</text>
+            <text x="606" y="203" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="bold">PCB #1 REL BELAH (~4,2×7 cm)</text>
+
+            <!-- 2. ESP32-CAM (4.0 x 1.1 cm -> 96 x 26 px) + OV2640 lens + Elko 1000uF (2.0 x 1.0 cm -> 48 x 24 px) -->
+            <rect x="702" y="140" width="90" height="24" rx="2" fill="#0f172a" stroke="#c084fc" stroke-width="1.6"/>
+            <rect x="720" y="136" width="36" height="10" fill="#cbd5e1"/>
+            <!-- OV2640 Lens facing right at X=796..816 -->
+            <rect x="792" y="142" width="24" height="20" rx="3" fill="#020617" stroke="#38bdf8" stroke-width="1.8"/>
+            <circle cx="812" cy="152" r="5" fill="#0ea5e9"/>
+            <text x="747" y="156" text-anchor="middle" fill="#e9d5ff" font-size="8.5" font-weight="bold">ESP32-CAM</text>
+            <!-- Elko 1000uF 16V -->
+            <rect x="712" y="176" width="46" height="22" rx="7" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
+            <rect x="712" y="176" width="12" height="22" rx="3" fill="#e2e8f0"/>
+            <text x="738" y="191" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">1000µF</text>
+
+            <!-- 3a. VL53L0X #1 (Front 0 deg) right below lens -->
+            <rect x="786" y="182" width="14" height="28" rx="2" fill="#7c3aed" stroke="#ddd6fe" stroke-width="1.5"/>
+            <rect x="800" y="188" width="16" height="16" rx="2" fill="#020617" stroke="#38bdf8" stroke-width="1.4"/>
+
+            <!-- 3b. VL53L0X #2 (Neck belly 45 deg downward) -->
+            <g transform="translate(748,240) rotate(45)">
+              <rect x="-15" y="-8" width="30" height="15" rx="2" fill="#7c3aed" stroke="#fde68a" stroke-width="1.6"/>
+            </g>
+
+            <!-- ==================== DIMENSION LINES & CALLOUTS ==================== -->
+            <!-- Main Pipe Length 20.0 cm -->
+            <line x1="140" y1="36" x2="140" y2="112" stroke="#38bdf8" stroke-opacity="0.55" stroke-dasharray="3 3"/>
+            <line x1="620" y1="36" x2="620" y2="112" stroke="#38bdf8" stroke-opacity="0.55" stroke-dasharray="3 3"/>
+            <line x1="144" y1="46" x2="616" y2="46" stroke="#38bdf8" stroke-width="1.8" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+            <rect x="275" y="33" width="210" height="24" rx="5" fill="#060c18" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="380" y="49" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">PIPA GAGANG: 20,0 cm</text>
+
+            <!-- 2.0 cm spacing between buttons -->
+            <line x1="486" y1="78" x2="486" y2="108" stroke="#fbbf24" stroke-dasharray="2 2"/>
+            <line x1="534" y1="78" x2="534" y2="108" stroke="#fbbf24" stroke-dasharray="2 2"/>
+            <line x1="488" y1="84" x2="532" y2="84" stroke="#fbbf24" stroke-width="1.5" marker-start="url(#arrA)" marker-end="url(#arrA)"/>
+            <text x="510" y="76" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">2,0 cm</text>
+            <text x="454" y="100" text-anchor="end" fill="#fda4af" font-size="10.5" font-weight="bold">T2 SOS (Stiker Timbul)</text>
+            <text x="556" y="100" text-anchor="start" fill="#7dd3fc" font-size="10.5" font-weight="bold">T1 Scan AI (Jempol)</text>
+
+            <!-- Top callouts -->
+            <line x1="200" y1="123" x2="200" y2="78" stroke="#fde68a" stroke-width="1.2"/>
+            <text x="195" y="73" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="bold">Antena GPS di Atap (Bebas Logam!)</text>
+
+            <line x1="398" y1="115" x2="365" y2="80" stroke="#a78bfa" stroke-width="1.2"/>
+            <text x="360" y="75" text-anchor="middle" fill="#ddd6fe" font-size="10.5">Lubang Suara Buzzer</text>
+
+            <line x1="750" y1="124" x2="775" y2="75" stroke="#fbbf24" stroke-width="1.2"/>
+            <text x="780" y="70" fill="#fde68a" font-size="10.5" font-weight="bold">5× Ventilasi Panas Ø 0,3 cm</text>
+            <text x="780" y="84" fill="#cbd5e1" font-size="10">(Tee-Y 45° PVC 1,5", Ø luar ~5,5 cm)</text>
+
+            <!-- Pipe OD/ID callout on left -->
+            <line x1="50" y1="117" x2="50" y2="233" stroke="#38bdf8" stroke-width="1.6" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+            <line x1="46" y1="117" x2="84" y2="117" stroke="#38bdf8" stroke-opacity="0.45"/>
+            <line x1="46" y1="233" x2="84" y2="233" stroke="#38bdf8" stroke-opacity="0.45"/>
+            <text x="42" y="168" text-anchor="end" fill="#7dd3fc" font-size="11" font-weight="bold">Ø 4,8</text>
+            <text x="42" y="182" text-anchor="end" fill="#94a3b8" font-size="9.5">(4,5)</text>
+            <text x="42" y="195" text-anchor="end" fill="#94a3b8" font-size="9.5">cm</text>
+
+            <!-- Bottom callouts -->
+            <text x="115" y="266" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="bold">DOP BELAKANG 1,5"</text>
+            <text x="115" y="280" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Lepas-Pasang (Jangan Dilem!)</text>
+
+            <rect x="150" y="295" width="228" height="44" rx="7" fill="#0b1528" stroke="#34d399" stroke-opacity="0.5"/>
+            <text x="264" y="313" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="bold">SEGMEN BELAKANG: DOUBLE-DECKER</text>
+            <text x="264" y="328" text-anchor="middle" fill="#cbd5e1" font-size="9.5">18650 (2,1 cm) + GPS (0,6 cm) = 2,7 &lt; 4,5 cm</text>
+
+            <!-- Pocket Modem 4G Callout Box (Explicitly OUTSIDE handle) -->
+            <rect x="30" y="358" width="352" height="92" rx="10" fill="rgba(249,115,22,0.1)" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="6 4"/>
+            <text x="46" y="380" fill="#fdba74" font-size="11.5" font-weight="bold">UNIT SAKU (DI LUAR GAGANG — TERPISAH):</text>
+            <rect x="46" y="392" width="110" height="40" rx="6" fill="#1e293b" stroke="#fb923c" stroke-width="1.3"/>
+            <text x="101" y="416" text-anchor="middle" fill="#fed7aa" font-size="10" font-weight="bold">Powerbank Saku</text>
+            <rect x="156" y="401" width="96" height="22" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+            <text x="204" y="415" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="bold">Modem 4G U96-A</text>
+            <text x="265" y="406" fill="#e2e8f0" font-size="9.5">WiFi ke ESP32-CAM</text>
+            <text x="265" y="420" fill="#94a3b8" font-size="9">Gagang tetap 4,8 cm,</text>
+            <text x="265" y="432" fill="#94a3b8" font-size="9">dingin &amp; anti-trip!</text>
+
+            <!-- Lower shaft annotation -->
+            <text x="955" y="315" fill="#cbd5e1" font-size="11.5" font-weight="bold">BATANG BAWAH POLOS (0 KABEL!)</text>
+            <text x="955" y="331" fill="#94a3b8" font-size="10.5">Reducer 1,5" → 1/2" + Pipa PVC / Alum.</text>
+            <text x="955" y="346" fill="#6ee7b7" font-size="11" font-weight="bold">Ø luar 2,0 – 2,2 cm · Panjang 90 – 95 cm</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span><strong>Keunggulan 135°:</strong> Saat batang bawah turun 45° ke aspal, gagang tetap horizontal 0° sehingga kamera &amp; laser #1 menatap lurus jalan depan.</span>
+          <span>Skala gagang: 20,0 cm · Total 10 komponen bodi + 1 unit saku</span>
+        </div>
+      </article>
+
+      <!-- POV 2: TAMPAK ATAS (PUNGGUNG GAGANG) -->
+      <article class="bp-card">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 2 — Tampak Atas (Punggung Gagang)</div>
+            <div class="bp-card-sub">2 Tombol (jarak 2,0 cm), Lubang Suara Buzzer, Atap Antena GPS &amp; Sumbu X MPU6050</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov2">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov2">
+          <svg id="svg-pov2" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="a2c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+              <marker id="a2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#fbbf24"/></marker>
+            </defs>
+            <!-- Centerline -->
+            <line x1="25" y1="155" x2="615" y2="155" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="8 5"/>
+
+            <!-- Rear Dop -->
+            <rect x="46" y="102" width="54" height="106" rx="8" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <!-- Main Handle Pipe 20 cm = 360 px (18 px/cm), Ø 4.8 cm = 86.4 px (Y=112..198) -->
+            <rect x="86" y="112" width="360" height="86" fill="#0b172c" stroke="#7dd3fc" stroke-width="2"/>
+            <!-- Inner diameter dashed -->
+            <line x1="86" y1="116" x2="446" y2="116" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="4 3"/>
+            <line x1="86" y1="194" x2="446" y2="194" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="4 3"/>
+
+            <!-- Front Tee-Y 45° (X=430..576, Ø 5.5 cm = 99 px -> Y=105..205) -->
+            <rect x="430" y="105" width="146" height="100" rx="7" fill="rgba(56,189,248,0.12)" stroke="#7dd3fc" stroke-width="2"/>
+            <rect x="562" y="105" width="16" height="100" rx="3" fill="#172846" stroke="#7dd3fc" stroke-width="1.8"/>
+            <!-- 5 Ventilation vents visible on left & right edges -->
+            <g fill="#fbbf24">
+              <rect x="502" y="102" width="5" height="5" rx="1"/><rect x="514" y="102" width="5" height="5" rx="1"/><rect x="526" y="102" width="5" height="5" rx="1"/><rect x="538" y="102" width="5" height="5" rx="1"/><rect x="550" y="102" width="5" height="5" rx="1"/>
+              <rect x="502" y="203" width="5" height="5" rx="1"/><rect x="514" y="203" width="5" height="5" rx="1"/><rect x="526" y="203" width="5" height="5" rx="1"/><rect x="538" y="203" width="5" height="5" rx="1"/><rect x="550" y="203" width="5" height="5" rx="1"/>
+            </g>
+
+            <!-- Antena Keramik GPS (2.5 x 2.5 cm -> 45 x 45 px) at TOP ROOF (X=112..157, Y=132.5..177.5) -->
+            <rect x="112" y="132" width="46" height="46" rx="4" fill="rgba(214,184,141,0.32)" stroke="#fde68a" stroke-width="2" stroke-dasharray="4 2"/>
+            <circle cx="135" cy="155" r="5" fill="#fde68a"/>
+            <text x="135" y="159" text-anchor="middle" fill="#1c1917" font-size="8" font-weight="bold">GPS</text>
+
+            <!-- GPS NEO-6M ghost (3.6 x 2.5 cm -> 64 x 45 px) -->
+            <rect x="166" y="132" width="64" height="46" rx="3" fill="rgba(37,99,235,0.22)" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text x="198" y="158" text-anchor="middle" fill="#93c5fd" font-size="9">NEO-6M</text>
+
+            <!-- Buzzer Sound Holes (at X=280) -->
+            <circle cx="280" cy="155" r="14" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="274" cy="155" r="2.6" fill="#ddd6fe"/>
+            <circle cx="280" cy="155" r="2.6" fill="#ddd6fe"/>
+            <circle cx="286" cy="155" r="2.6" fill="#ddd6fe"/>
+
+            <!-- MPU6050 X-axis ghost indicator -->
+            <line x1="306" y1="155" x2="334" y2="155" stroke="#fbbf24" stroke-width="2" marker-end="url(#a2a)"/>
+            <text x="320" y="170" text-anchor="middle" fill="#fde68a" font-size="8.5">MPU X→</text>
+
+            <!-- Tombol 2 (SOS) at X=350 with tactile rough sticker ring -->
+            <circle cx="350" cy="155" r="14" fill="rgba(244,63,94,0.2)" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="2 2"/>
+            <circle cx="350" cy="155" r="8" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.5"/>
+            <text x="350" y="158" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">SOS</text>
+
+            <!-- Tombol 1 (Scan AI) at X=386 (exact 2.0 cm = 36 px in front of T2!) -->
+            <circle cx="386" cy="155" r="10" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8"/>
+            <text x="386" y="158" text-anchor="middle" fill="#04111f" font-size="7.5" font-weight="bold">AI</text>
+
+            <!-- Dimensions -->
+            <!-- 20.0 cm -->
+            <line x1="86" y1="26" x2="86" y2="108" stroke="#38bdf8" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+            <line x1="446" y1="26" x2="446" y2="108" stroke="#38bdf8" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+            <line x1="90" y1="36" x2="442" y2="36" stroke="#38bdf8" stroke-width="1.5" marker-start="url(#a2c)" marker-end="url(#a2c)"/>
+            <text x="266" y="30" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="bold">20,0 cm (Pipa Gagang)</text>
+
+            <!-- 2.0 cm button distance -->
+            <line x1="350" y1="68" x2="350" y2="140" stroke="#fbbf24" stroke-dasharray="2 2"/>
+            <line x1="386" y1="68" x2="386" y2="144" stroke="#fbbf24" stroke-dasharray="2 2"/>
+            <line x1="352" y1="76" x2="384" y2="76" stroke="#fbbf24" stroke-width="1.5" marker-start="url(#a2a)" marker-end="url(#a2a)"/>
+            <text x="368" y="68" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">2,0 cm</text>
+
+            <!-- Width 4.8 cm -->
+            <line x1="28" y1="112" x2="28" y2="198" stroke="#38bdf8" stroke-width="1.5" marker-start="url(#a2c)" marker-end="url(#a2c)"/>
+            <text x="24" y="150" text-anchor="middle" fill="#7dd3fc" font-size="10" transform="rotate(-90 24 150)">Ø 4,8 cm</text>
+
+            <!-- Callout Labels -->
+            <line x1="135" y1="178" x2="135" y2="236" stroke="#fde68a" stroke-width="1.2"/>
+            <text x="135" y="250" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="bold">Antena GPS (2,5×2,5 cm)</text>
+            <text x="135" y="264" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Atap Atas — Bebas Logam</text>
+
+            <line x1="280" y1="170" x2="280" y2="236" stroke="#a78bfa" stroke-width="1.2"/>
+            <text x="280" y="250" text-anchor="middle" fill="#ddd6fe" font-size="10.5" font-weight="bold">Buzzer Aktif</text>
+            <text x="280" y="264" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Ø 1,2 cm + 3 Lubang Suara</text>
+
+            <line x1="350" y1="170" x2="350" y2="212" stroke="#fb7185" stroke-width="1.2"/>
+            <text x="368" y="226" text-anchor="middle" fill="#fda4af" font-size="10">T2 SOS (Stiker Timbul)</text>
+
+            <line x1="386" y1="166" x2="442" y2="246" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="458" y="260" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="bold">T1 Scan AI (Bawah Jempol)</text>
+
+            <text x="530" y="88" text-anchor="middle" fill="#fde68a" font-size="9.5">5× Ventilasi Samping</text>
+            <text x="596" y="158" fill="#7dd3fc" font-size="10" font-weight="bold">DEPAN →</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span>Ergonomi tunanetra: Tombol 1 tepat di ibu jari, Tombol 2 (SOS) 2,0 cm di belakang bertekstur kasar.</span>
+          <span>Atap GPS bersih tanpa penghalang logam</span>
+        </div>
+      </article>
+
+      <!-- POV 3: TAMPAK DEPAN (MONCONG TEE-Y) -->
+      <article class="bp-card">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 3 — Tampak Depan (Moncong Tee-Y 45°)</div>
+            <div class="bp-card-sub">Lensa ESP32-CAM 0°, Jendela VL53L0X #1 di bawahnya &amp; 5 Lubang Ventilasi Ø 0,3 cm</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov3">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov3">
+          <svg id="svg-pov3" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="a3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+            </defs>
+            <!-- Lower shaft silhouette dropping below neck -->
+            <rect x="292" y="210" width="56" height="44" rx="4" fill="#172846" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="303" y="252" width="34" height="46" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="320" y="280" text-anchor="middle" fill="#cbd5e1" font-size="9">Batang</text>
+            <text x="320" y="292" text-anchor="middle" fill="#94a3b8" font-size="8.5">Ø2,0-2,2</text>
+
+            <!-- Tee-Y 45° outer flange Ø ~5.5 cm (R = 82 px -> 30 px/cm) -->
+            <circle cx="320" cy="142" r="84" fill="#11213d" stroke="#7dd3fc" stroke-width="2.4"/>
+            <!-- Flat Front Dop 1.5" face -->
+            <circle cx="320" cy="142" r="72" fill="#0a1529" stroke="#38bdf8" stroke-width="1.8"/>
+            <!-- Inner bore Ø 4.5 cm dashed -->
+            <circle cx="320" cy="142" r="67.5" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="5 4"/>
+
+            <!-- Crosshair -->
+            <line x1="220" y1="142" x2="420" y2="142" stroke="#38bdf8" stroke-opacity="0.25" stroke-dasharray="6 4"/>
+            <line x1="320" y1="45" x2="320" y2="245" stroke="#38bdf8" stroke-opacity="0.25" stroke-dasharray="6 4"/>
+
+            <!-- ESP32-CAM Ghost outline behind Dop -->
+            <rect x="279" y="96" width="82" height="33" rx="3" fill="rgba(192,132,252,0.14)" stroke="#c084fc" stroke-dasharray="4 3"/>
+            <!-- Camera Lens OV2640 (Center-Top, facing straight 0 deg) -->
+            <circle cx="320" cy="116" r="19" fill="#020617" stroke="#38bdf8" stroke-width="2.2"/>
+            <circle cx="320" cy="116" r="11" fill="#0f172a" stroke="#7dd3fc" stroke-width="1.5"/>
+            <circle cx="320" cy="116" r="5" fill="#38bdf8"/>
+            <circle cx="317" cy="113" r="1.8" fill="#ffffff" opacity="0.8"/>
+
+            <!-- VL53L0X #1 (1.05 x 1.33 cm -> 32 x 40 px) directly below camera lens -->
+            <rect x="300" y="154" width="40" height="32" rx="4" fill="#4c1d95" stroke="#ddd6fe" stroke-width="1.8"/>
+            <circle cx="313" cy="170" r="4.5" fill="#020617" stroke="#38bdf8" stroke-width="1.3"/>
+            <circle cx="327" cy="170" r="4.5" fill="#020617" stroke="#f43f5e" stroke-width="1.3"/>
+
+            <!-- Elko 1000uF ghost indicator inside right -->
+            <circle cx="362" cy="162" r="14" fill="rgba(29,78,216,0.22)" stroke="#60a5fa" stroke-dasharray="3 2"/>
+
+            <!-- 5 Ventilation Holes Ø 0.3 cm on left & right side walls of Tee-Y -->
+            <g fill="#020617" stroke="#fbbf24" stroke-width="1.5">
+              <circle cx="242" cy="114" r="4.5"/><circle cx="239" cy="128" r="4.5"/><circle cx="238" cy="142" r="4.5"/><circle cx="239" cy="156" r="4.5"/><circle cx="242" cy="170" r="4.5"/>
+              <circle cx="398" cy="114" r="4.5"/><circle cx="401" cy="128" r="4.5"/><circle cx="402" cy="142" r="4.5"/><circle cx="401" cy="156" r="4.5"/><circle cx="398" cy="170" r="4.5"/>
+            </g>
+
+            <!-- Dimension Ø ~5.5 cm -->
+            <line x1="236" y1="36" x2="404" y2="36" stroke="#38bdf8" stroke-width="1.5" marker-start="url(#a3c)" marker-end="url(#a3c)"/>
+            <text x="320" y="28" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="bold">Ø Luar Tee-Y ~5,5 cm (PVC 1,5")</text>
+
+            <!-- Callouts -->
+            <line x1="336" y1="108" x2="450" y2="78" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="456" y="75" fill="#7dd3fc" font-size="11" font-weight="bold">Lensa ESP32-CAM</text>
+            <text x="456" y="89" fill="#cbd5e1" font-size="9.5">Menatap Lurus 0° (4,0×2,7×1,1 cm)</text>
+
+            <line x1="340" y1="170" x2="450" y2="188" stroke="#c084fc" stroke-width="1.2"/>
+            <text x="456" y="186" fill="#ddd6fe" font-size="11" font-weight="bold">VL53L0X #1 (Depan 0°)</text>
+            <text x="456" y="200" fill="#cbd5e1" font-size="9.5">1,05×1,33 cm — Tepat di bawah lensa</text>
+
+            <line x1="376" y1="162" x2="450" y2="138" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="456" y="136" fill="#93c5fd" font-size="10.5">Elko 1000µF 16V (Dalam)</text>
+            <text x="456" y="149" fill="#94a3b8" font-size="9.5">Ø 1,0 × 2,0 cm (Anti-Brownout)</text>
+
+            <line x1="236" y1="142" x2="182" y2="122" stroke="#fbbf24" stroke-width="1.2"/>
+            <text x="176" y="118" text-anchor="end" fill="#fde68a" font-size="11" font-weight="bold">5 Lubang Ventilasi</text>
+            <text x="176" y="132" text-anchor="end" fill="#cbd5e1" font-size="9.5">Ø 0,3 cm di sisi samping</text>
+            <text x="176" y="145" text-anchor="end" fill="#94a3b8" font-size="9.5">(Buang panas ESP32-CAM)</text>
+
+            <text x="176" y="218" text-anchor="end" fill="#6ee7b7" font-size="10.5" font-weight="bold">Tutup Datar Dop 1,5"</text>
+            <text x="176" y="232" text-anchor="end" fill="#94a3b8" font-size="9.5">Permukaan rata jendela optik</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span>Lensa OV2640 &amp; laser VL53L0X #1 sejajar 0° tanpa terhalang batang bawah.</span>
+          <span>Pendinginan pasif 5× lubang Ø 0,3 cm</span>
+        </div>
+      </article>
+
+      <!-- POV 4: TAMPAK BELAKANG (TUTUP DOP LEPAS-PASANG) -->
+      <article class="bp-card">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 4 — Tampak Belakang (Tutup Dop 1,5" Lepas-Pasang)</div>
+            <div class="bp-card-sub">Port USB Type-C Modul Cas TP4056 &amp; Sakelar ON/OFF Utama (Tanpa Lem Permanen!)</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov4">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov4">
+          <svg id="svg-pov4" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="a4g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#34d399"/></marker>
+            </defs>
+            <!-- Removable Dop 1.5" outer Ø ~5.4 cm (R=81 px) -->
+            <circle cx="290" cy="152" r="82" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="2.4" stroke-dasharray="7 4"/>
+            <!-- Pipe Outer Ø 4.8 cm (R=72 px) -->
+            <circle cx="290" cy="152" r="72" fill="#0a1629" stroke="#7dd3fc" stroke-width="2"/>
+            <!-- Pipe Inner Ø 4.5 cm (R=67.5 px) -->
+            <circle cx="290" cy="152" r="67.5" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="4 3"/>
+
+            <!-- TP4056 Ghost body behind cap (2.6 x 1.7 cm -> 78 x 51 px, centered left-upper) -->
+            <rect x="234" y="108" width="52" height="74" rx="4" fill="rgba(29,78,216,0.22)" stroke="#60a5fa" stroke-dasharray="3 2"/>
+            <!-- USB Type-C Port Cutout -->
+            <rect x="242" y="138" width="36" height="16" rx="8" fill="#020617" stroke="#e2e8f0" stroke-width="2.2"/>
+            <rect x="249" y="144" width="22" height="4" rx="2" fill="#38bdf8"/>
+            <!-- LED Charge pinhole -->
+            <circle cx="260" cy="122" r="4" fill="#ef4444" stroke="#fecaca" stroke-width="1"/>
+            <text x="260" y="170" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="bold">TYPE-C</text>
+
+            <!-- Sakelar ON/OFF Rocker right side -->
+            <rect x="304" y="120" width="38" height="62" rx="5" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+            <rect x="310" y="127" width="26" height="24" rx="3" fill="#f43f5e"/>
+            <rect x="310" y="153" width="26" height="22" rx="3" fill="#0f172a"/>
+            <text x="323" y="143" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">I</text>
+            <text x="323" y="168" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">O</text>
+
+            <!-- Dimension Ø 4.8 / 4.5 cm -->
+            <line x1="218" y1="42" x2="362" y2="42" stroke="#34d399" stroke-width="1.5" marker-start="url(#a4g)" marker-end="url(#a4g)"/>
+            <text x="290" y="34" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="bold">Pipa Ø 4,8 cm (Dalam 4,5 cm)</text>
+
+            <!-- Callouts -->
+            <line x1="250" y1="138" x2="185" y2="95" stroke="#60a5fa" stroke-width="1.2"/>
+            <text x="178" y="92" text-anchor="end" fill="#93c5fd" font-size="11" font-weight="bold">Modul Cas TP4056</text>
+            <text x="178" y="106" text-anchor="end" fill="#cbd5e1" font-size="9.5">2,6 × 1,7 cm (Port Type-C)</text>
+            <text x="178" y="119" text-anchor="end" fill="#fca5a5" font-size="9">+ Lubang LED Indikator Cas</text>
+
+            <line x1="342" y1="150" x2="412" y2="128" stroke="#fb7185" stroke-width="1.2"/>
+            <text x="418" y="124" fill="#fda4af" font-size="11" font-weight="bold">Sakelar ON/OFF Utama</text>
+            <text x="418" y="138" fill="#cbd5e1" font-size="9.5">Memutus jalur daya 18650</text>
+            <text x="418" y="151" fill="#94a3b8" font-size="9.5">ke MT3608 saat disimpan</text>
+
+            <!-- Serviceability Warning Card inside SVG -->
+            <rect x="405" y="182" width="214" height="84" rx="8" fill="rgba(16,185,129,0.12)" stroke="#34d399" stroke-width="1.4"/>
+            <text x="418" y="203" fill="#6ee7b7" font-size="11" font-weight="bold">DOP 1,5" LEPAS-PASANG!</text>
+            <text x="418" y="219" fill="#e2e8f0" font-size="9.5">Jangan dilem permanen!</text>
+            <text x="418" y="233" fill="#cbd5e1" font-size="9.5">Tarik keluar untuk servis,</text>
+            <text x="418" y="247" fill="#cbd5e1" font-size="9.5">ganti 18650 &amp; cek kabel.</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span>Akses cas USB Type-C &amp; sakelar daya langsung di ujung belakang gagang.</span>
+          <span>Tutup Dop sistem pas-tekan (serviceable)</span>
+        </div>
+      </article>
+
+      <!-- POV 5: TAMPAK BAWAH (LEHER MIRING 45°: JENDELA VL53L0X #2) -->
+      <article class="bp-card">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 5 — Tampak Bawah (Perut Leher Miring 45°: VL53L0X #2)</div>
+            <div class="bp-card-sub">Jendela Sensor Laser Bawah 45° (Tangga/Lubang), Pangkal Reducer &amp; Tata Letak Lantai Bawah</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov5">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov5">
+          <svg id="svg-pov5" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="a5a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#fbbf24"/></marker>
+            </defs>
+            <line x1="25" y1="150" x2="615" y2="150" stroke="#38bdf8" stroke-opacity="0.28" stroke-dasharray="8 5"/>
+
+            <!-- Rear Dop -->
+            <rect x="44" y="100" width="52" height="100" rx="8" fill="rgba(16,185,129,0.1)" stroke="#34d399" stroke-dasharray="5 3" stroke-width="1.6"/>
+            <!-- Main Pipe Bottom View -->
+            <rect x="82" y="108" width="352" height="84" fill="#0b172c" stroke="#7dd3fc" stroke-width="2"/>
+
+            <!-- Ghost Internal Floor Components -->
+            <!-- 18650 Holder on bottom floor -->
+            <rect x="96" y="131" width="134" height="38" rx="4" fill="rgba(5,150,105,0.22)" stroke="#34d399" stroke-dasharray="4 3"/>
+            <text x="163" y="153" text-anchor="middle" fill="#6ee7b7" font-size="9.5">18650 Lantai Bawah (7,6×2,1)</text>
+            <!-- PCB #2 -->
+            <rect x="240" y="124" width="118" height="52" rx="2" fill="rgba(21,128,61,0.2)" stroke="#4ade80" stroke-dasharray="4 3"/>
+            <text x="299" y="153" text-anchor="middle" fill="#86efac" font-size="9.5">PCB #2 (3×7 cm)</text>
+            <!-- PCB #1 Rel Belah (Left & Right Rails!) -->
+            <rect x="366" y="114" width="112" height="22" rx="2" fill="rgba(22,163,74,0.25)" stroke="#86efac" stroke-dasharray="4 2"/>
+            <rect x="366" y="164" width="112" height="22" rx="2" fill="rgba(22,163,74,0.25)" stroke="#86efac" stroke-dasharray="4 2"/>
+            <text x="415" y="153" text-anchor="middle" fill="#bbf7d0" font-size="9">Rel PCB #1</text>
+
+            <!-- Front Tee-Y 45° underside -->
+            <rect x="420" y="100" width="152" height="100" rx="8" fill="rgba(56,189,248,0.12)" stroke="#7dd3fc" stroke-width="2"/>
+
+            <!-- 45° Branch Exit Circle & Reducer projected from below -->
+            <ellipse cx="478" cy="150" rx="34" ry="40" fill="#172846" stroke="#38bdf8" stroke-width="2"/>
+            <ellipse cx="495" cy="150" rx="18" ry="20" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+            <text x="495" y="153" text-anchor="middle" fill="#e2e8f0" font-size="8.5">BATANG</text>
+
+            <!-- VL53L0X #2 Window on the front belly of Tee-Y neck (clear of shaft!) -->
+            <rect x="526" y="132" width="28" height="36" rx="4" fill="#5b21b6" stroke="#fde68a" stroke-width="2.2"/>
+            <circle cx="540" cy="143" r="4" fill="#020617" stroke="#fbbf24" stroke-width="1.3"/>
+            <circle cx="540" cy="157" r="4" fill="#020617" stroke="#f43f5e" stroke-width="1.3"/>
+
+            <!-- Callouts -->
+            <line x1="540" y1="132" x2="540" y2="54" stroke="#fbbf24" stroke-width="1.4" marker-start="url(#a5a)"/>
+            <rect x="372" y="20" width="248" height="44" rx="7" fill="#071020" stroke="#fbbf24" stroke-width="1.4"/>
+            <text x="496" y="38" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">JENDELA VL53L0X #2 (BAWAH 45°)</text>
+            <text x="496" y="53" text-anchor="middle" fill="#cbd5e1" font-size="9.5">1,05×1,33 cm di perut leher depan cabang</text>
+
+            <line x1="495" y1="170" x2="495" y2="236" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="495" y="250" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="bold">Cabang Tee-Y 45° + Reducer</text>
+            <text x="495" y="264" text-anchor="middle" fill="#94a3b8" font-size="9.5">Transisi 1,5" → 1/2" (0 kabel di batang!)</text>
+
+            <text x="163" y="244" text-anchor="middle" fill="#6ee7b7" font-size="10">Lantai bawah rata &amp; tertutup rapi</text>
+            <text x="163" y="258" text-anchor="middle" fill="#94a3b8" font-size="9.5">(Rel PCB #1 belah dua tampak dari bawah)</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span>VL53L0X #2 diletakkan di perut leher di depan sambungan batang agar pandangan 45° bebas bayangan tongkat.</span>
+          <span>0 kabel keluar ke batang bawah</span>
+        </div>
+      </article>
+
+      <!-- POV 6: PENAMPANG MELINTANG LINGKARAN PIPA (IRISAN A & IRISAN B + CHORD MATH) -->
+      <article class="bp-card wide">
+        <div class="bp-card-head">
+          <div>
+            <div class="bp-card-title">POV 6 — Penampang Melintang Lingkaran Pipa (Bukti Geometri Chord Math — Ø Dalam 4,5 cm / R = 2,25 cm)</div>
+            <div class="bp-card-sub">Kiri: Irisan A (PCB #1 Rel Belah 4,2 cm + ESP32 DevKit 2,8 cm) · Kanan: Irisan B (Double-Decker 18650 2,1 cm + Antena GPS 0,6 cm)</div>
+          </div>
+          <button class="cad-btn" data-zoom-svg="svg-pov6">Perbesar</button>
+        </div>
+        <div class="bp-svg-wrap" data-zoom-svg="svg-pov6">
+          <svg id="svg-pov6" viewBox="0 0 1200 460" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+            <defs>
+              <marker id="a6c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+              <marker id="a6g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#34d399"/></marker>
+              <marker id="a6a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#fbbf24"/></marker>
+            </defs>
+
+            <!-- Exact Scale: 1 cm = 64 px!
+                 R_out = 2.40 cm = 153.6 px
+                 R_in  = 2.25 cm = 144.0 px
+                 Divider between Irisan A and Irisan B at X=600 -->
+            <line x1="600" y1="20" x2="600" y2="440" stroke="#38bdf8" stroke-opacity="0.22" stroke-dasharray="6 6"/>
+
+            <!-- ==================== IRISAN A (Center: 265, 232) ==================== -->
+            <text x="265" y="34" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="bold">IRISAN A — SEGMEN DEPAN (PCB #1 REL BELAH + ESP32)</text>
+
+            <!-- Outer & Inner Pipe Circles -->
+            <circle cx="265" cy="232" r="153.6" fill="#132544" stroke="#7dd3fc" stroke-width="2.2"/>
+            <circle cx="265" cy="232" r="144" fill="#071020" stroke="#38bdf8" stroke-width="1.8"/>
+
+            <!-- Axes -->
+            <line x1="95" y1="232" x2="435" y2="232" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1"/>
+            <line x1="265" y1="68" x2="265" y2="396" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1"/>
+            <text x="438" y="236" fill="#94a3b8" font-size="10">y = 0</text>
+
+            <!-- Chord Line at y = -0.3 cm -> Y = 232 + 0.3*64 = 251.2; half-chord = 2.23*64 = 142.7 px -->
+            <line x1="122.3" y1="251.2" x2="407.7" y2="251.2" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <!-- PCB #1 Rel Belah (total width 4.2 cm = 268.8 px -> X=130.6..399.4; split into 2 rails of 1.5 cm = 96 px with center gap 1.2 cm = 76.8 px!) -->
+            <rect x="130.6" y="246" width="96" height="10.4" rx="2" fill="#16a34a" stroke="#86efac" stroke-width="1.6"/>
+            <rect x="303.4" y="246" width="96" height="10.4" rx="2" fill="#16a34a" stroke="#86efac" stroke-width="1.6"/>
+            <text x="178" y="272" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="bold">Rel Kiri</text>
+            <text x="351" y="272" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="bold">Rel Kanan</text>
+
+            <!-- Pin Header Female (pitch 2.54 cm = 162.56 px -> centers at 265 ± 81.28 = 183.7 and 346.3) -->
+            <rect x="175" y="191" width="17" height="55" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="338" y="191" width="17" height="55" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- ESP32 Pins inside header -->
+            <line x1="183.7" y1="184" x2="183.7" y2="246" stroke="#fde68a" stroke-width="2"/>
+            <line x1="346.3" y1="184" x2="346.3" y2="246" stroke="#fde68a" stroke-width="2"/>
+
+            <!-- Chord Line at y = +1.4 cm -> Y = 232 - 1.4*64 = 142.4; half-chord = 1.761*64 = 112.7 px -->
+            <line x1="152.3" y1="142.4" x2="377.7" y2="142.4" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <!-- ESP32 DevKit V1 (width 2.8 cm = 179.2 px -> X=175.4..354.6; top at y=+1.4 cm -> Y=142.4; thickness body ~0.75 cm = 48 px -> Y=142.4..191) -->
+            <rect x="175.4" y="168" width="179.2" height="23" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <!-- RF Shield + Micro-USB peaking at y=+1.4 cm (Y=142.4) -->
+            <rect x="208" y="142.4" width="114" height="25.6" rx="3" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+            <text x="265" y="159" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">ESP32 DEVKIT V1</text>
+            <text x="265" y="183" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="bold">Lebar 2,8 cm (Pitch 2,54 cm)</text>
+
+            <!-- Lower cable channel -->
+            <ellipse cx="265" cy="316" rx="48" ry="18" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-dasharray="3 3"/>
+            <text x="265" y="319" text-anchor="middle" fill="#bae6fd" font-size="9.5">Ruang Kabel Bawah (1,95 cm)</text>
+
+            <!-- Dimension Arrows on Irisan A -->
+            <line x1="154" y1="128" x2="376" y2="128" stroke="#fbbf24" stroke-width="1.5" marker-start="url(#a6a)" marker-end="url(#a6a)"/>
+            <text x="265" y="121" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="bold">Chord y=+1,4: 3,52 cm (Sisa 0,72 cm!)</text>
+
+            <line x1="124" y1="286" x2="406" y2="286" stroke="#34d399" stroke-width="1.5" marker-start="url(#a6g)" marker-end="url(#a6g)"/>
+            <text x="265" y="299" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold">Chord y=-0,3: 4,46 cm &gt; PCB 4,2 cm</text>
+
+            <!-- Math Summary Box A -->
+            <rect x="430" y="78" width="156" height="310" rx="10" fill="#0b162a" stroke="#38bdf8" stroke-opacity="0.45"/>
+            <text x="442" y="102" fill="#7dd3fc" font-size="11" font-weight="bold">BUKTI IRISAN A</text>
+            <text x="442" y="120" fill="#94a3b8" font-size="9.5">R dalam = 2,25 cm</text>
+            <text x="442" y="135" fill="#94a3b8" font-size="9.5">c(y) = 2√(R² − y²)</text>
+
+            <line x1="442" y1="148" x2="574" y2="148" stroke="#1e3a5f"/>
+            <text x="442" y="168" fill="#6ee7b7" font-size="10" font-weight="bold">1. Rel PCB #1 (4,2 cm)</text>
+            <text x="442" y="184" fill="#e2e8f0" font-size="9.5">Posisi: y = −0,3 cm</text>
+            <text x="442" y="199" fill="#e2e8f0" font-size="9.5">Chord = 2√(5,06−0,09)</text>
+            <text x="442" y="214" fill="#34d399" font-size="11" font-weight="bold">= 4,46 cm (LOLOS!)</text>
+            <text x="442" y="229" fill="#94a3b8" font-size="9">Margin: +0,26 cm</text>
+
+            <line x1="442" y1="244" x2="574" y2="244" stroke="#1e3a5f"/>
+            <text x="442" y="264" fill="#fde68a" font-size="10" font-weight="bold">2. ESP32 (2,8 cm)</text>
+            <text x="442" y="280" fill="#e2e8f0" font-size="9.5">Puncak: y = +1,4 cm</text>
+            <text x="442" y="295" fill="#e2e8f0" font-size="9.5">Chord = 2√(5,06−1,96)</text>
+            <text x="442" y="310" fill="#fbbf24" font-size="11" font-weight="bold">= 3,52 cm (LOLOS!)</text>
+            <text x="442" y="325" fill="#6ee7b7" font-size="9.5" font-weight="bold">Sisa napas: 0,72 cm!</text>
+
+            <line x1="442" y1="340" x2="574" y2="340" stroke="#1e3a5f"/>
+            <text x="442" y="358" fill="#cbd5e1" font-size="9.5">Ø Luar: 4,8 cm</text>
+            <text x="442" y="373" fill="#cbd5e1" font-size="9.5">Ø Dalam: 4,5 cm</text>
+
+            <!-- ==================== IRISAN B (Center: 825, 232) ==================== -->
+            <text x="895" y="34" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">IRISAN B — SEGMEN BELAKANG (DOUBLE-DECKER 18650 + GPS)</text>
+
+            <!-- Outer & Inner Pipe Circles -->
+            <circle cx="825" cy="232" r="153.6" fill="#132544" stroke="#7dd3fc" stroke-width="2.2"/>
+            <circle cx="825" cy="232" r="144" fill="#071020" stroke="#38bdf8" stroke-width="1.8"/>
+
+            <!-- Axes -->
+            <line x1="655" y1="232" x2="995" y2="232" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1"/>
+            <line x1="825" y1="68" x2="825" y2="396" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1"/>
+
+            <!-- Sky signal arcs above pipe roof -->
+            <path d="M 785,68 Q 825,46 865,68" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <text x="825" y="55" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="bold">SINYAL SATELIT LANGIT (TANPA LOGAM!)</text>
+
+            <!-- Antena Keramik GPS (2.5 x 0.6 cm -> 160 x 38.4 px) at top roof y=+1.87 down to y=+1.27 -> Y=112.3..150.7 -->
+            <rect x="745" y="112.3" width="160" height="38.4" rx="4" fill="#d6b88d" stroke="#fde68a" stroke-width="2"/>
+            <rect x="762" y="150.7" width="126" height="8" fill="#64748b"/>
+            <text x="825" y="135" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="bold">ANTENA GPS (2,5 × 0,6 cm)</text>
+
+            <!-- Insulation Foam & Air Gap (y=+0.11 to y=+1.27 -> 1.16 cm = 74 px!) -->
+            <rect x="752" y="186" width="146" height="16" rx="4" fill="#334155" stroke="#94a3b8" stroke-dasharray="3 2"/>
+            <text x="825" y="197" text-anchor="middle" fill="#cbd5e1" font-size="9">Sekat Busa Insulasi (Celah 1,16 cm)</text>
+
+            <!-- Holder + Baterai 18650 (2.1 x 2.1 cm -> 134.4 x 134.4 px) at bottom y=-1.99 to y=+0.11 -> Y=225..359.4 -->
+            <rect x="757.8" y="225" width="134.4" height="134.4" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="825" cy="292.2" r="57.6" fill="#059669" stroke="#6ee7b7" stroke-width="2.2"/>
+            <circle cx="825" cy="292.2" r="18" fill="#34d399" fill-opacity="0.3" stroke="#ecfdf5" stroke-width="1.2"/>
+            <text x="825" y="288" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="bold">18650</text>
+            <text x="825" y="303" text-anchor="middle" fill="#d1fae5" font-size="9.5">2,1 × 2,1 cm</text>
+
+            <!-- Vertical height dimension arrow (2.1 + 0.6 = 2.7 cm < 4.5 cm) -->
+            <line x1="650" y1="88" x2="650" y2="376" stroke="#38bdf8" stroke-width="1.6" marker-start="url(#a6c)" marker-end="url(#a6c)"/>
+            <text x="642" y="232" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="bold" transform="rotate(-90 642 232)">Ø Ruang Dalam 4,5 cm</text>
+
+            <!-- Math Summary Box B -->
+            <rect x="1002" y="78" width="182" height="310" rx="10" fill="#0b162a" stroke="#34d399" stroke-opacity="0.5"/>
+            <text x="1014" y="102" fill="#6ee7b7" font-size="11" font-weight="bold">BUKTI IRISAN B</text>
+            <text x="1014" y="120" fill="#94a3b8" font-size="9.5">Tata Letak Double-Decker</text>
+
+            <line x1="1014" y1="134" x2="1172" y2="134" stroke="#1e3a5f"/>
+            <text x="1014" y="154" fill="#fde68a" font-size="10" font-weight="bold">Atap: Antena GPS</text>
+            <text x="1014" y="170" fill="#e2e8f0" font-size="9.5">Lebar 2,5 × Tebal 0,6 cm</text>
+            <text x="1014" y="185" fill="#e2e8f0" font-size="9.5">Chord y=+1,87 = 2,50 cm</text>
+            <text x="1014" y="200" fill="#cbd5e1" font-size="9">Menghadap langit murni</text>
+
+            <line x1="1014" y1="214" x2="1172" y2="214" stroke="#1e3a5f"/>
+            <text x="1014" y="234" fill="#6ee7b7" font-size="10" font-weight="bold">Lantai: Holder 18650</text>
+            <text x="1014" y="250" fill="#e2e8f0" font-size="9.5">Lebar 2,1 × Tinggi 2,1 cm</text>
+            <text x="1014" y="265" fill="#e2e8f0" font-size="9.5">Chord y=−1,99 = 2,10 cm</text>
+
+            <line x1="1014" y1="280" x2="1172" y2="280" stroke="#1e3a5f"/>
+            <text x="1014" y="300" fill="#7dd3fc" font-size="10" font-weight="bold">TOTAL VERTIKAL:</text>
+            <text x="1014" y="318" fill="#34d399" font-size="11.5" font-weight="bold">2,1 + 0,6 = 2,7 cm</text>
+            <text x="1014" y="335" fill="#6ee7b7" font-size="10.5" font-weight="bold">&lt; 4,5 cm (SISA 1,8 cm!)</text>
+            <text x="1014" y="355" fill="#cbd5e1" font-size="9.5">Hasil: Gagang cukup 20 cm,</text>
+            <text x="1014" y="370" fill="#cbd5e1" font-size="9.5">super ringkas &amp; ringan!</text>
+          </svg>
+        </div>
+        <div class="bp-foot">
+          <span><strong>Verifikasi Geometri Eksak:</strong> Kedua irisan memenuhi syarat kelonggaran mekanis di dalam pipa PVC 1,5" Tipe D (Ø dalam 4,5 cm).</span>
+          <span>Klik gambar untuk inspeksi layar penuh</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: PANDUAN PARALON, ALASAN MODEL 135° & URUTAN PEMASANGAN          -->
+  <!-- ====================================================================== -->
+  <section id="tab-guide" class="tab-panel">
+
+    <!-- Section 1: Alasan Model Miring 135° -->
+    <div class="guide-section">
+      <div class="sec-header">
+        <span class="sec-num">01</span>
+        <h2>Keputusan Desain: Kenapa WAJIB Model Miring 135° (Tee-Y 45°) — BUKAN Lurus?</h2>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card bad">
+          <span class="compare-tag">✕ DITOLAK — MODEL LURUS 180°</span>
+          <h3>Gagang Lurus Searah Batang Tongkat</h3>
+          <svg viewBox="0 0 420 118" style="width:100%;height:auto;background:#080e1c;border-radius:8px;border:1px solid rgba(251,113,133,0.3);margin:6px 0 8px;">
+            <line x1="16" y1="102" x2="404" y2="102" stroke="#475569" stroke-width="1.5"/>
+            <text x="24" y="96" fill="#64748b" font-family="Consolas,monospace" font-size="9">ASPAL / TANAH</text>
+            <g transform="translate(88,24) rotate(36)">
+              <rect x="0" y="-12" width="110" height="24" rx="4" fill="#1e293b" stroke="#fb7185" stroke-width="1.8"/>
+              <rect x="110" y="-5" width="120" height="10" fill="#334155" stroke="#94a3b8"/>
+              <line x1="110" y1="0" x2="215" y2="0" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3"/>
+            </g>
+            <text x="258" y="42" fill="#fda4af" font-family="Consolas,monospace" font-size="11" font-weight="bold">Kamera &amp; Laser #1</text>
+            <text x="258" y="57" fill="#fda4af" font-family="Consolas,monospace" font-size="10.5">NUNDUK 45° KE ASPAL!</text>
+            <text x="258" y="74" fill="#94a3b8" font-family="Consolas,monospace" font-size="9.5">Objek setinggi dada luput</text>
+          </svg>
+          <ul class="bullet-list">
+            <li>Saat tunanetra berjalan normal, batang tongkat selalu miring <strong>~45° terhadap tanah</strong>.</li>
+            <li>Jika gagang lurus searah batang, lensa <strong>ESP32-CAM</strong> dan <strong>VL53L0X #1</strong> otomatis ikut menunduk 45° dan hanya menatap aspal terus-menerus!</li>
+            <li>Halangan depan (tiang, motor parkir, pintu, orang) gagal terdeteksi tepat waktu.</li>
+            <li>Pergelangan tangan harus menekuk tidak alami untuk mengangkat moncong kamera.</li>
+          </ul>
+        </div>
+
+        <div class="compare-card good">
+          <span class="compare-tag">✓ DIPILIH FINAL — MODEL MIRING 135° (TEE-Y 45°)</span>
+          <h3>Gagang Horizontal + Leher Tee-Y 45° + Batang Turun 45°</h3>
+          <svg viewBox="0 0 420 118" style="width:100%;height:auto;background:#080e1c;border-radius:8px;border:1px solid rgba(52,211,153,0.35);margin:6px 0 8px;">
+            <line x1="16" y1="102" x2="404" y2="102" stroke="#475569" stroke-width="1.5"/>
+            <text x="24" y="96" fill="#64748b" font-family="Consolas,monospace" font-size="9">ASPAL / TANAH</text>
+            <!-- Horizontal handle -->
+            <rect x="46" y="20" width="128" height="24" rx="4" fill="#11243e" stroke="#34d399" stroke-width="2"/>
+            <!-- Tee-Y & 45 deg lower shaft -->
+            <g transform="translate(154,34) rotate(42)">
+              <rect x="0" y="-7" width="108" height="14" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+            </g>
+            <!-- Horizontal 0 deg beam -->
+            <line x1="176" y1="32" x2="395" y2="32" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 4"/>
+            <!-- 45 deg downward VL53 #2 beam -->
+            <line x1="172" y1="44" x2="240" y2="100" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="218" y="23" fill="#7dd3fc" font-family="Consolas,monospace" font-size="10.5" font-weight="bold">CAM + VL53 #1 LURUS 0° KE JALAN DEPAN!</text>
+            <text x="245" y="88" fill="#fde68a" font-family="Consolas,monospace" font-size="9.5">VL53 #2: 45° Tangga/Lubang</text>
+            <text x="92" y="64" fill="#6ee7b7" font-family="Consolas,monospace" font-size="11" font-weight="bold">135°</text>
+          </svg>
+          <ul class="bullet-list">
+            <li>Gagang berada pada posisi <strong>horizontal ergonomis</strong> di genggaman tangan, sementara batang bawah meluncur alami turun <strong>45°</strong> menyapu permukaan jalan.</li>
+            <li><strong>ESP32-CAM</strong> dan <strong>VL53L0X #1</strong> otomatis menatap <strong>lurus horizontal 0°</strong> jauh ke depan, sedangkan <strong>VL53L0X #2</strong> di perut leher memindai tangga turun/lubang pada sudut <strong>45°</strong>.</li>
+            <li>Titik berat baterai <strong>18650</strong> di belakang gagang menumpu sejajar pergelangan tangan sehingga tongkat terasa jauh lebih ringan dan stabil.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Daftar Ukuran Paralon (Semua dalam cm) -->
+    <div class="guide-section">
+      <div class="sec-header">
+        <span class="sec-num">02</span>
+        <h2>Spesifikasi Ukuran Pipa Paralon (Paling Ramping &amp; Efisien — Satuan cm)</h2>
+      </div>
+      <div class="cards-4">
+        <div class="pipe-card">
+          <div class="store-code">Kode Toko: Pipa PVC 1,5" Tipe D</div>
+          <div class="big-dim">Ø 4,8 / 4,5 cm<br><span style="font-size:15px;color:#6ee7b7;">Panjang 20 cm</span></div>
+          <p style="font-size:12.5px;color:var(--text-muted);"><strong>Pipa Gagang Utama:</strong> Ø luar 4,8 cm, Ø ruang dalam 4,5 cm (tebal dinding 0,15 cm). Panjang cukup <strong>20 cm</strong> berkat tata letak double-decker 18650 + Antena GPS. Balut grip karet tipis → diameter genggam akhir ~<strong>5,0 cm</strong>.</p>
+        </div>
+
+        <div class="pipe-card">
+          <div class="store-code">Kode Toko: Tee-Y 45° + Dop 1,5"</div>
+          <div class="big-dim">Ø Luar ~5,5 cm<br><span style="font-size:15px;color:#fde68a;">Sudut Cabang 45°</span></div>
+          <p style="font-size:12.5px;color:var(--text-muted);"><strong>Leher Sambungan Depan:</strong> Tutup datar depan (Dop 1,5") untuk lubang lensa ESP32-CAM &amp; VL53L0X #1 (0°). Bor <strong>5 lubang ventilasi panas Ø 0,3 cm</strong> di sisi samping + jendela perut leher 45° untuk VL53L0X #2.</p>
+        </div>
+
+        <div class="pipe-card">
+          <div class="store-code">Kode Toko: Dop PVC 1,5"</div>
+          <div class="big-dim">Lepas-Pasang<br><span style="font-size:15px;color:#fda4af;">JANGAN DILEM!</span></div>
+          <p style="font-size:12.5px;color:var(--text-muted);"><strong>Tutup Belakang Servis:</strong> Pasang <strong>TP4056 Type-C</strong> &amp; <strong>Sakelar ON/OFF</strong> di permukaan belakang Dop. Sistem pas-tekan (tanpa lem permanen) memudahkan pengecasan, pengecekan kabel, dan penggantian baterai 18650.</p>
+        </div>
+
+        <div class="pipe-card">
+          <div class="store-code">Kode Toko: Reducer 1,5" → 1/2"</div>
+          <div class="big-dim">Ø 2,0 – 2,2 cm<br><span style="font-size:15px;color:#7dd3fc;">Panjang 90 – 95 cm</span></div>
+          <p style="font-size:12.5px;color:var(--text-muted);"><strong>Batang Bawah Polos (0 Kabel!):</strong> Reducer menyambung cabang 45° ke pipa PVC tipis / tongkat aluminium Ø luar 2,0–2,2 cm panjang 90–95 cm. 100% bebas kabel sehingga tahan benturan &amp; genangan air.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Bukti Hitungan Geometri Penampang Lingkaran -->
+    <div class="guide-section">
+      <div class="sec-header">
+        <span class="sec-num">03</span>
+        <h2>Bukti Hitungan Geometri Penampang Lingkaran (Chord Math — Ø Dalam 4,5 cm)</h2>
+      </div>
+      <div class="math-grid">
+        <div class="math-card">
+          <h3 style="font-size:14.5px;color:#fff;">Irisan A — Rel PCB #1 Belah (4,2 cm)</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Jari-jari ruang dalam pipa <strong>R = 2,25 cm</strong>. Rel Kiri-Kanan diletakkan sedikit di bawah pusat lingkaran pada <strong>y = −0,3 cm</strong>:</p>
+          <div class="formula-box">c(−0,3) = 2 × √(2,25² − (−0,3)²)<br>= 2 × √(5,0625 − 0,09) = <strong>4,46 cm</strong></div>
+          <span class="pass-badge">✓ MUAT: 4,20 cm &lt; 4,46 cm (Sisa 0,26 cm)</span>
+        </div>
+
+        <div class="math-card">
+          <h3 style="font-size:14.5px;color:#fff;">Irisan A — ESP32 DevKit V1 (2,8 cm)</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Terpasang di atas Pin Header Female hingga ketinggian puncak <strong>y = +1,4 cm</strong> dari pusat pipa:</p>
+          <div class="formula-box">c(+1,4) = 2 × √(2,25² − 1,4²)<br>= 2 × √(5,0625 − 1,96) = <strong>3,52 cm</strong></div>
+          <span class="pass-badge">✓ LEGA: 2,80 cm &lt; 3,52 cm (Sisa napas 0,72 cm!)</span>
+        </div>
+
+        <div class="math-card">
+          <h3 style="font-size:14.5px;color:#fff;">Irisan B — Double-Decker 18650 + GPS</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Holder + 18650 (2,1 × 2,1 cm) di lantai bawah &amp; Antena Keramik GPS (2,5 × 0,6 cm) di atap paling atas:</p>
+          <div class="formula-box">Tebal Total = 2,1 cm + 0,6 cm = <strong>2,7 cm</strong><br>Banding Ø Dalam = <strong>4,5 cm</strong> (Sisa 1,8 cm)</div>
+          <span class="pass-badge">✓ RINGKAS: Celah insulasi bersih 1,16 cm!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Katalog 10 Komponen Bodi + 1 Unit Saku -->
+    <div class="guide-section">
+      <div class="sec-header">
+        <span class="sec-num">04</span>
+        <h2>Daftar Komponen Final Terkunci (10 Dalam Bodi + 1 Unit Saku)</h2>
+      </div>
+      <div class="comp-cards-grid" id="guideCompCards"></div>
+      <div class="scope-lock-banner">
+        <strong>Kunci Konfigurasi Final User (Clean Build):</strong> Desain bodi tongkat ini secara tegas <strong>TANPA Layar OLED</strong> dan <strong>TANPA TWS / Mic INMP441</strong> di dalam gagang (ditunda ke tahap berikutnya). Semua ruang dioptimalkan 100% untuk keandalan sensor navigasi, stabilitas daya ESP32-CAM, GPS atap bebas logam, dan ergonomi ramping 4,8 cm.
+      </div>
+    </div>
+
+    <!-- Section 5: Urutan Pemasangan Komponen Step-by-Step -->
+    <div class="guide-section">
+      <div class="sec-header">
+        <span class="sec-num">05</span>
+        <h2>Urutan Pemasangan Komponen (Checklist Perakitan Anti-Gagal)</h2>
+      </div>
+      <div class="steps-list" id="assemblySteps"></div>
+    </div>
+
+  </section>
+</main>
+
+<!-- Fullscreen Blueprint Modal -->
+<div class="modal-backdrop" id="svgModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="modalTitle" style="color:#f0f9ff;font-size:14px;">Inspeksi Blueprint 2D</strong>
+      <button class="cad-btn" id="btnCloseModal">Tutup (ESC)</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+   * 1. DATA MODEL KOMPONEN FINAL (10 DALAM BODI + 1 UNIT SAKU — TANPA OLED/MIC)
+   * ========================================================================= */
+  const COMPONENTS = [
+    {
+      id: 'esp32_pcb1',
+      num: '01',
+      name: 'ESP32 DevKit V1 + PCB #1 Rel Belah',
+      shortLabel: 'ESP32 + PCB #1',
+      zone: 'Segmen Depan Gagang',
+      zoneClass: '',
+      color: '#38bdf8',
+      dim: 'ESP32: 5,1 × 2,8 × 1,3 cm · PCB #1 Rel: ~4,2 × 7,0 cm',
+      pos: 'x = 15,8–22,8 cm · PCB di y = −0,3 cm · Puncak ESP32 di y = +1,4 cm',
+      fit: 'Chord y=−0,3: 4,46 cm (PCB 4,2 cm) · Chord y=+1,4: 3,52 cm (sisa napas 0,72 cm)',
+      role: 'Mikrokontroler utama 30-pin (baca 2× VL53L0X, MPU6050, GPS, 2 tombol, buzzer, ADC baterai & serial ke ESP32-CAM).',
+      rule: 'Keping PCB #1 (3 × 7 cm) WAJIB dibelah 2 memanjang menjadi Rel Kiri-Kanan (~4,2 × 7,0 cm) + Pin Header Female jarak antar baris kaki 2,54 cm (11 lubang) agar muat sempurna dan ESP32 bisa dicabut.'
+    },
+    {
+      id: 'esp32_cam',
+      num: '02',
+      name: 'AI-Thinker ESP32-CAM + Elko 1000µF 16V',
+      shortLabel: 'ESP32-CAM + Elko',
+      zone: 'Moncong Tee-Y Depan',
+      zoneClass: 'front',
+      color: '#c084fc',
+      dim: 'ESP32-CAM: 4,0 × 2,7 × 1,1 cm (tanpa MB) · Elko: Ø 1,0 × 2,0 cm',
+      pos: 'x = 23,5–27,5 cm · Lensa OV2640 menatap lurus horizontal 0° di Dop depan',
+      fit: 'Terpasang tidur memanjang di ruang Tee-Y 45°; 5 lubang ventilasi Ø 0,3 cm mendinginkan shield RF',
+      role: 'Mengambil foto objek jalan depan (Scan AI & SOS) lalu mengirim lewat WiFi Modem 4G saku ke server AI.',
+      rule: 'Pasang TANPA papan ESP32-CAM-MB! Solder Elko 1000µF 16V langsung di jalur 5V–GND sedekat mungkin ke ESP32-CAM untuk mencegah brownout reset saat WiFi & kamera aktif.'
+    },
+    {
+      id: 'vl53_front',
+      num: '03A',
+      name: 'Sensor Laser VL53L0X #1 (Depan 0°)',
+      shortLabel: 'VL53 #1 (0°)',
+      zone: 'Moncong Tee-Y Depan',
+      zoneClass: 'front',
+      color: '#818cf8',
+      dim: '1,05 × 1,33 cm (GY-530)',
+      pos: 'Jendela datar Dop depan tepat di bawah lensa kamera (y = −0,9 cm), sudut 0°',
+      fit: 'Terpisah bersih di bawah lensa OV2640 pada permukaan datar Dop 1,5"',
+      role: 'Deteksi jarak halangan lurus di depan pengguna (tembok, tiang, orang, kendaraan parkir).',
+      rule: 'Jaga lensa optik laser sejajar rata dengan lubang jendela (jangan menjorok jauh ke dalam pipa) agar sinar laser 0° tidak memantul ke dinding PVC.'
+    },
+    {
+      id: 'vl53_down',
+      num: '03B',
+      name: 'Sensor Laser VL53L0X #2 (Bawah 45°)',
+      shortLabel: 'VL53 #2 (45°)',
+      zone: 'Perut Leher Tee-Y 45°',
+      zoneClass: 'front',
+      color: '#fbbf24',
+      dim: '1,05 × 1,33 cm (GY-530)',
+      pos: 'Perut bawah leher Tee-Y tepat di depan cabang batang bawah, miring −45° ke tanah',
+      fit: 'Pandangan 45° ke jalan depan bersih 100% bebas bayangan batang bawah',
+      role: 'Deteksi kontur permukaan mendadak: tangga turun, lubang jalan, selokan, dan trotoar curam.',
+      rule: 'Arahkan sudut kemiringan konsisten 45° ke depan-bawah di sisi depan cabang Tee-Y supaya tidak terhalang Reducer maupun batang bawah.'
+    },
+    {
+      id: 'mpu_pcb2',
+      num: '04',
+      name: 'Modul Gyro MPU6050 + Keping PCB #2 Utuh',
+      shortLabel: 'MPU6050 + PCB #2',
+      zone: 'Segmen Tengah Gagang',
+      zoneClass: '',
+      color: '#4ade80',
+      dim: 'MPU6050 (GY-521): 2,1 × 1,6 cm · PCB #2 Utuh: 3,0 × 7,0 cm',
+      pos: 'x = 8,5–15,5 cm · Duduk datar di y = −0,5 cm (ruang atas lega untuk tombol & buzzer)',
+      fit: 'Lebar PCB #2 hanya 3,0 cm di ruang chord 4,38 cm — sangat lega untuk jalur kabel',
+      role: 'Deteksi jatuh (Fall Detection 360°) & kemiringan tongkat berbasis akselerometer 3-sumbu.',
+      rule: 'PANAH SUMBU X pada papan MPU6050 WAJIB lurus sejajar panjang gagang (menghadap depan +X) dan datar tidak miring agar pembacaan deteksi jatuh akurat.'
+    },
+    {
+      id: 'gps_ant',
+      num: '05',
+      name: 'GPS NEO-6M + Antena Keramik (Atap)',
+      shortLabel: 'GPS + Antena (Atap)',
+      zone: 'Atap Segmen Belakang',
+      zoneClass: 'rear',
+      color: '#eab308',
+      dim: 'Modul NEO-6M: 2,5 × 3,6 cm · Antena Keramik: 2,5 × 2,5 × 0,6 cm',
+      pos: 'x = 1,2–7,8 cm · Lantai paling atas / atap pipa (y = +1,27 s/d +1,87 cm)',
+      fit: 'Double-decker di atas Baterai 18650 (2,1 + 0,6 = 2,7 cm < 4,5 cm)',
+      role: 'Melacak koordinat lokasi GPS real-time untuk telemetri dashboard & pesan darurat SOS.',
+      rule: 'Antena Keramik WAJIB menempel di atap paling atas pipa menghadap langit! DILARANG meletakkan PCB, kabel besar, atau baterai logam di atas antena GPS.'
+    },
+    {
+      id: 'mt3608',
+      num: '06',
+      name: 'Step-Up MT3608 + 2× R 100kΩ (+ Dioda 1N5819)',
+      shortLabel: 'MT3608 + R100k',
+      zone: 'Atas PCB #2 (Tengah)',
+      zoneClass: '',
+      color: '#0ea5e9',
+      dim: 'MT3608: 3,7 × 1,7 cm · 2× Resistor 100kΩ + opsional 1N5819',
+      pos: 'x = 8,8–12,5 cm · Tersolder kokoh di separuh belakang Keping PCB #2 Utuh',
+      fit: 'Berjejer rapi bersama MPU6050 di atas PCB #2 (3,7 + 2,1 = 5,8 cm < 7,0 cm)',
+      role: 'Menaikkan tegangan baterai 3,7V menjadi 5,0V stabil untuk ESP32 & ESP32-CAM; 2× R 100kΩ membaca % baterai di pin ADC.',
+      rule: 'WAJIB kalibrasi trimpot MT3608 menggunakan multimeter tepat di 5,0V–5,1V SEBELUM menyambungkan ESP32 DevKit & ESP32-CAM, lalu kunci sekrup trimpot dengan setetes lem.'
+    },
+    {
+      id: 'buzzer',
+      num: '07',
+      name: 'Buzzer Aktif (Alarm & Umpan Balik)',
+      shortLabel: 'Buzzer Aktif',
+      zone: 'Atap Tengah Gagang',
+      zoneClass: '',
+      color: '#a78bfa',
+      dim: 'Ø 1,2 × 0,95 cm',
+      pos: 'x = 10,8 cm · Menempel di atap dalam tepat di bawah 3 lubang suara punggung gagang',
+      fit: 'Pas di ruang atas di atas MT3608 (celah vertikal ~1,8 cm)',
+      role: 'Memberi sinyal audio instan saat halangan dekat, hitungan mundur jatuh 5 detik, konfirmasi Scan AI & SOS.',
+      rule: 'Arahkan lubang suara buzzer menempel tepat pada 3 lubang bor kecil di punggung atas gagang agar bunyi lantang terdengar di keramaian jalan.'
+    },
+    {
+      id: 'buttons',
+      num: '08',
+      name: '2× Tombol Pushbutton (Scan AI & SOS)',
+      shortLabel: '2× Tombol (2,0 cm)',
+      zone: 'Punggung Atas Gagang',
+      zoneClass: '',
+      color: '#fb7185',
+      dim: 'Jarak antar pusat tombol tepat 2,0 cm',
+      pos: 'Tombol 1 (Scan AI) di x = 16,5 cm (bawah jempol) · Tombol 2 (SOS) di x = 14,5 cm',
+      fit: 'Tombol taktil profil ramping masuk mulus ke lubang punggung atas tanpa menyentuh ESP32',
+      role: 'Tombol 1 (klik singkat) = Scan objek AI; Tombol 2 (tahan 2 detik) = Panggilan Darurat SOS + lokasi GPS.',
+      rule: 'Jarak antar tombol WAJIB 2,0 cm dan tempelkan STIKER TIMBUL / KASAR pada Tombol 2 (SOS) agar penyandang tunanetra langsung membedakannya lewat rabaan.'
+    },
+    {
+      id: 'bat_18650',
+      num: '09',
+      name: 'Holder + Baterai Lithium 18650',
+      shortLabel: '18650 (Lantai Bawah)',
+      zone: 'Lantai Bawah Belakang',
+      zoneClass: 'rear',
+      color: '#10b981',
+      dim: '7,6 × 2,1 × 2,1 cm',
+      pos: 'x = 0,6–8,2 cm · Lantai bawah segmen belakang (double-decker di bawah GPS)',
+      fit: 'Duduk presisi di busur bawah (y = −1,99 s/d +0,11 cm), celah 1,16 cm ke Antena GPS di atap',
+      role: 'Sumber daya utama tongkat (3,7V nominal) dengan titik berat ideal di pangkal genggaman tangan.',
+      rule: 'Letakkan di lantai paling bawah agar bebas menghalangi sinyal GPS di atasnya, beri lapisan busa tipis sebagai insulasi & peredam getaran.'
+    },
+    {
+      id: 'tp4056_sw',
+      num: '10',
+      name: 'Modul Cas TP4056 Type-C + Sakelar ON/OFF',
+      shortLabel: 'TP4056 + Sakelar',
+      zone: 'Tutup Belakang (Dop)',
+      zoneClass: 'rear',
+      color: '#34d399',
+      dim: 'TP4056: 2,6 × 1,7 cm · + 1× Sakelar ON/OFF Utama',
+      pos: 'Terpasang di tutup belakang Dop 1,5" lepas-pasang (x = −2,2 s/d +0,4 cm)',
+      fit: 'Port Type-C & sakelar sejajar rata di pantat Dop 1,5" dengan kabel cukup panjang untuk ditarik keluar',
+      role: 'Mengisi ulang baterai 18650 aman via USB Type-C (proteksi overcharge) & sakelar utama pemutus daya.',
+      rule: 'DOP BELAKANG 1,5" JANGAN DILEM PERMANEN! Beri sisa panjang kabel ~5 cm di dalam agar Dop bisa ditarik keluar untuk servis atau ganti baterai.'
+    },
+    {
+      id: 'modem_pocket',
+      num: '11',
+      name: 'Modem WiFi USB 4G U96-A + Powerbank Saku',
+      shortLabel: 'Modem 4G (Saku)',
+      zone: 'UNIT SAKU (LUAR GAGANG)',
+      zoneClass: 'pocket',
+      color: '#fb923c',
+      dim: 'Terpisah di saku/tas pengguna (0 cm di gagang!)',
+      pos: 'Dicolok ke Powerbank saku/tas → memancarkan hotspot WiFi ke ESP32-CAM',
+      fit: 'Menjaga gagang tetap ramping Ø 4,8 cm × 20 cm, ringan, dan sejuk',
+      role: 'Menyediakan koneksi internet 4G stabil untuk pengiriman foto AI & telemetri ke cloud.',
+      rule: 'WAJIB diletakkan di luar gagang (unit saku) agar suhu gagang tidak panas, bobot tangan tetap ringan, dan arus puncak modem 4G tidak membuat proteksi TP4056 trip!'
+    }
+  ];
+
+  const ASSEMBLY_STEPS = [
+    {
+      title: '1. Potong & Bor Paralon + Kedua Dop (Presisi cm)',
+      desc: 'Potong Pipa PVC 1,5" Tipe D (Ø luar 4,8 / dalam 4,5 cm) tepat sepanjang 20,0 cm. Pada Dop depan 1,5" bor lubang lensa ESP32-CAM & jendela VL53L0X #1 tepat di bawahnya; pada sisi kiri-kanan Tee-Y 45° bor 5 lubang ventilasi panas Ø 0,3 cm; pada perut leher miring 45° buat jendela VL53L0X #2; pada punggung gagang bor 2 lubang tombol (jarak 2,0 cm) & 3 lubang suara buzzer; pada Dop belakang buat slot USB Type-C & lubang Sakelar ON/OFF.',
+      warn: 'Pastikan serpihan PVC diamplas halus sebelum memasukkan elektronik.'
+    },
+    {
+      title: '2. Siapkan Keping PCB #1 Rel Belah + ESP32 DevKit V1',
+      desc: 'Belah memanjang Keping PCB #1 (3 × 7 cm) menjadi 2 bilah rel kiri-kanan sehingga total lebar ~4,2 × 7,0 cm. Solder Pin Header Female sejajar dengan jarak antar baris kaki tepat 2,54 cm (11 lubang), lalu hubungkan kawat penguat bawah antar rel. Uji masukkan ESP32 DevKit V1 dan coba selipkan ke pipa 4,5 cm untuk memastikan posisi y = −0,3 cm masuk mulus.',
+      warn: 'Jangan menyolder ESP32 langsung ke PCB — wajib pakai Pin Header Female!'
+    },
+    {
+      title: '3. Rakit Keping PCB #2 Utuh (MT3608 + R 100kΩ + MPU6050)',
+      desc: 'Pada Keping PCB #2 utuh (3 × 7 cm), solder Step-Up MT3608, 2× Resistor 100kΩ pembagi tegangan baterai (+ opsional Dioda 1N5819), dan Modul Gyro MPU6050 (GY-521). Pastikan papan MPU6050 duduk rata dan panah sumbu X mengarah lurus searah panjang gagang (+X).',
+      warn: 'WAJIB setel trimpot MT3608 ke tepat 5,0V memakai multimeter SEBELUM terhubung ke ESP32!'
+    },
+    {
+      title: '4. Pasang Moncong Depan (ESP32-CAM + Elko + 2× VL53L0X)',
+      desc: 'Solder Elko 1000µF 16V langsung ke pin 5V & GND milik AI-Thinker ESP32-CAM (tanpa papan MB). Posisikan board memanjang di ruang Tee-Y 45° dengan lensa OV2640 menatap lurus 0° di lubang Dop depan. Rekatkan VL53L0X #1 (0°) di bawah lensa dan VL53L0X #2 (45°) di perut leher depan cabang batang.',
+      warn: 'Cek polaritas kaki negatif (garis putih) Elko 1000µF sebelum menyalakan daya!'
+    },
+    {
+      title: '5. Pasang Kontrol Punggung Atas (2 Tombol & Buzzer Aktif)',
+      desc: 'Pasang Tombol 1 (Scan AI) tepat di posisi alami ibu jari dan Tombol 2 (SOS) persis 2,0 cm di belakangnya. Tempelkan stiker timbul / tekstur kasar di atas Tombol 2 (SOS). Rekatkan Buzzer Aktif menempel di atap bagian dalam tepat di bawah 3 lubang suara.',
+      warn: 'Uji klik kedua tombol dan pastikan Buzzer terdengar nyaring sebelum gagang ditutup.'
+    },
+    {
+      title: '6. Susun Double-Decker Belakang (Antena GPS di Atap + 18650 di Bawah)',
+      desc: 'Tempelkan Antena Keramik GPS (2,5 × 2,5 × 0,6 cm) di atap paling atas ruang pipa belakang menghadap langit, hubungkan pigtail ke Modul GPS NEO-6M di sebelahnya. Beri lapisan busa tipis di bawahnya, lalu masukkan Holder + Baterai 18650 (7,6 × 2,1 × 2,1 cm) di lantai bawah pipa.',
+      warn: 'JANGAN ada kabel logam, baterai, atau PCB di atas permukaan keramik Antena GPS!'
+    },
+    {
+      title: '7. Rakit Tutup Belakang Lepas-Pasang (TP4056 + Sakelar ON/OFF)',
+      desc: 'Pasang Modul Cas TP4056 Type-C (port rata luar) dan Sakelar ON/OFF pada Dop 1,5" belakang. Beri ekstra panjang kabel ~5 cm agar Dop bisa ditarik keluar. Uji cas Type-C (LED menyala), nyalakan sakelar, dan verifikasi seluruh sensor, kamera, serta Serial komunikasi aktif normal.',
+      warn: 'DILARANG mengelem permanen Dop Belakang 1,5" agar cas & servis baterai tetap mudah.'
+    },
+    {
+      title: '8. Sambung Batang Bawah Polos, Balut Grip & Siapkan Unit Saku',
+      desc: 'Pasang Reducer 1,5" ke 1/2" pada cabang 45° Tee-Y, lalu sambungkan batang bawah polos (Ø 2,0–2,2 cm, panjang 90–95 cm, 0 kabel!) dan ujung karet anti-selip. Balut gagang 20 cm dengan grip karet tipis (~5,0 cm nyaman digenggam). Colokkan Modem WiFi USB 4G U96-A ke Powerbank di saku/tas pengguna.',
+      warn: 'Verifikasi sudut 135° saat dipegang berjalan: gagang horizontal 0°, ujung batang menyentuh tanah 45°.'
+    }
+  ];
+
+  /* =========================================================================
+   * 2. TAB SWITCHING & MODAL & TAB 3 POPULATE
+   * ========================================================================= */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  let resizeCanvasFn = null;
+
+  function activateTab(tabId) {
+    tabBtns.forEach(function (b) {
+      const on = b.getAttribute('data-tab') === tabId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    tabPanels.forEach(function (p) {
+      p.classList.toggle('active', p.id === tabId);
+    });
+    if (tabId === 'tab-3d' && resizeCanvasFn) {
+      requestAnimationFrame(resizeCanvasFn);
+    }
+  }
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activateTab(btn.getAttribute('data-tab'));
+    });
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === '1') activateTab('tab-3d');
+    else if (e.key === '2') activateTab('tab-2d');
+    else if (e.key === '3') activateTab('tab-guide');
+    else if (e.key === 'Escape') closeSvgModal();
+  });
+
+  // Populate Tab 3 component cards
+  const guideCompCards = document.getElementById('guideCompCards');
+  COMPONENTS.forEach(function (c) {
+    const el = document.createElement('div');
+    el.className = 'spec-comp-card' + (c.zoneClass === 'pocket' ? ' pocket-card' : '');
+    el.innerHTML =
+      '<div class="spec-comp-top">' +
+        '<span class="spec-comp-num">#' + c.num + '</span>' +
+        '<span class="spec-comp-dim">' + c.zone + '</span>' +
+      '</div>' +
+      '<h4>' + c.name + '</h4>' +
+      '<p><strong style="color:#7dd3fc;">Ukuran:</strong> ' + c.dim + '</p>' +
+      '<p><strong style="color:#fde68a;">Aturan Pasang:</strong> ' + c.rule + '</p>';
+    guideCompCards.appendChild(el);
+  });
+
+  // Populate Tab 3 assembly steps with interactive checklist
+  const stepsHost = document.getElementById('assemblySteps');
+  ASSEMBLY_STEPS.forEach(function (st, idx) {
+    const card = document.createElement('label');
+    card.className = 'step-card';
+    card.innerHTML =
+      '<input type="checkbox" class="step-check" data-step="' + idx + '">' +
+      '<div class="step-body">' +
+        '<h4>' + st.title + '</h4>' +
+        '<p>' + st.desc + '</p>' +
+        '<div class="step-warn">⚠ ' + st.warn + '</div>' +
+      '</div>';
+    const cb = card.querySelector('input');
+    cb.addEventListener('change', function () {
+      card.classList.toggle('checked', cb.checked);
+    });
+    stepsHost.appendChild(card);
+  });
+
+  // Lightbox Modal for Tab 2 SVGs
+  const svgModal = document.getElementById('svgModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+
+  function openSvgModal(svgId) {
+    const orig = document.getElementById(svgId);
+    if (!orig) return;
+    const card = orig.closest('.bp-card');
+    const titleEl = card ? card.querySelector('.bp-card-title') : null;
+    modalTitle.textContent = titleEl ? titleEl.textContent : 'Blueprint 2D';
+    modalBody.innerHTML = '';
+    const clone = orig.cloneNode(true);
+    clone.removeAttribute('id');
+    modalBody.appendChild(clone);
+    svgModal.classList.add('open');
+  }
+
+  function closeSvgModal() {
+    svgModal.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-zoom-svg]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openSvgModal(el.getAttribute('data-zoom-svg'));
+    });
+  });
+
+  document.getElementById('btnCloseModal').addEventListener('click', closeSvgModal);
+  svgModal.addEventListener('click', function (e) {
+    if (e.target === svgModal) closeSvgModal();
+  });
+
+  /* =========================================================================
+   * 3. PURE CANVAS 3D CAD ENGINE (ZERO EXTERNAL LIBRARIES)
+   *    Coordinate System (cm):
+   *    X: 0 (rear of 20 cm handle pipe) -> +20 (front of pipe) -> +28.5 (front Dop)
+   *    Y: +up (top roof of pipe), -down (bottom floor & lower shaft descending -45 deg)
+   *    Z: +towards front-right side, -towards back-left side
+   * ========================================================================= */
+  const canvas = document.getElementById('cadCanvas');
+  const stage = document.getElementById('canvasStage');
+  const ctx = canvas.getContext('2d');
+  const hudCam = document.getElementById('hudCam');
+  const hoverTip = document.getElementById('hoverTip');
+
+  const state = {
+    yaw: -0.56,
+    pitch: 0.30,
+    zoom: 1.05,
+    targetYaw: -0.56,
+    targetPitch: 0.30,
+    targetZoom: 1.05,
+    panX: 16.5,
+    panY: -5.5,
+    targetPanX: 16.5,
+    targetPanY: -5.5,
+    explode: 0.0,
+    xray: true,
+    showLabels: true,
+    showBeams: true,
+    selectedId: 'esp32_pcb1',
+    hoveredId: null,
+    viewName: 'Isometrik',
+    dragging: false,
+    dragDist: 0,
+    lastX: 0,
+    lastY: 0
+  };
+
+  // Vector helpers
+  function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vCross(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+  }
+  function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vNorm(a) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+
+  // Rotate local point around Z axis by angle (radians), then translate
+  function transformPt(pt, rotZ, origin, expVec, expAmt) {
+    let x = pt[0], y = pt[1], z = pt[2];
+    if (rotZ) {
+      const c = Math.cos(rotZ), s = Math.sin(rotZ);
+      const nx = x * c - y * s;
+      const ny = x * s + y * c;
+      x = nx; y = ny;
+    }
+    return [
+      x + origin[0] + expVec[0] * expAmt,
+      y + origin[1] + expVec[1] * expAmt,
+      z + origin[2] + expVec[2] * expAmt
+    ];
+  }
+
+  // Build oriented 3D box faces
+  function makeBox(opts) {
+    const cx = opts.x || 0, cy = opts.y || 0, cz = opts.z || 0;
+    const hx = opts.w / 2, hy = opts.h / 2, hz = opts.d / 2;
+    const v = [
+      [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+      [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+    ];
+    const quads = [
+      [4, 5, 6, 7], // +Z
+      [1, 0, 3, 2], // -Z
+      [5, 1, 2, 6], // +X
+      [0, 4, 7, 3], // -X
+      [3, 7, 6, 2], // +Y
+      [0, 1, 5, 4]  // -Y
+    ];
+    return {
+      type: 'mesh',
+      compId: opts.compId || null,
+      shell: !!opts.shell,
+      color: opts.color || '#38bdf8',
+      stroke: opts.stroke || null,
+      alpha: opts.alpha !== undefined ? opts.alpha : 1,
+      origin: [cx, cy, cz],
+      rotZ: opts.rotZ || 0,
+      explode: opts.explode || [0, 0, 0],
+      verts: v,
+      faces: quads
+    };
+  }
+
+  // Build 3D cylinder / tapered frustum along local X axis (from x=-len/2 to +len/2)
+  function makeCylinder(opts) {
+    const segs = opts.segs || 16;
+    const hl = opts.len / 2;
+    const r1 = opts.r1 !== undefined ? opts.r1 : opts.r;
+    const r2 = opts.r2 !== undefined ? opts.r2 : opts.r;
+    const verts = [];
+    const faces = [];
+
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      verts.push([-hl, ca * r1, sa * r1]); // even indices: rear ring
+      verts.push([ hl, ca * r2, sa * r2]); // odd indices: front ring
+    }
+    for (let i = 0; i < segs; i++) {
+      const i0 = i * 2;
+      const i1 = ((i + 1) % segs) * 2;
+      // Outward winding around +X axis
+      faces.push([i0, i1, i1 + 1, i0 + 1]);
+    }
+    if (opts.capStart) {
+      const rear = [];
+      for (let i = segs - 1; i >= 0; i--) rear.push(i * 2);
+      faces.push(rear);
+    }
+    if (opts.capEnd) {
+      const front = [];
+      for (let i = 0; i < segs; i++) front.push(i * 2 + 1);
+      faces.push(front);
+    }
+
+    return {
+      type: 'mesh',
+      compId: opts.compId || null,
+      shell: !!opts.shell,
+      color: opts.color || '#64748b',
+      stroke: opts.stroke || null,
+      alpha: opts.alpha !== undefined ? opts.alpha : 1,
+      origin: [opts.x || 0, opts.y || 0, opts.z || 0],
+      rotZ: opts.rotZ || 0,
+      explode: opts.explode || [0, 0, 0],
+      verts: verts,
+      faces: faces
+    };
+  }
+
+  // Build Vertical Cylinder along Y axis
+  function makeCylY(opts) {
+    const segs = opts.segs || 14;
+    const hh = opts.h / 2;
+    const r = opts.r;
+    const verts = [];
+    const faces = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      verts.push([ca * r, -hh, sa * r]);
+      verts.push([ca * r,  hh, sa * r]);
+    }
+    for (let i = 0; i < segs; i++) {
+      const i0 = i * 2;
+      const i1 = ((i + 1) % segs) * 2;
+      faces.push([i0, i0 + 1, i1 + 1, i1]);
+    }
+    const top = [], bot = [];
+    for (let i = 0; i < segs; i++) {
+      top.push((segs - 1 - i) * 2 + 1);
+      bot.push(i * 2);
+    }
+    faces.push(top);
+    faces.push(bot);
+    return {
+      type: 'mesh',
+      compId: opts.compId || null,
+      shell: !!opts.shell,
+      color: opts.color || '#a78bfa',
+      stroke: opts.stroke || null,
+      alpha: opts.alpha !== undefined ? opts.alpha : 1,
+      origin: [opts.x || 0, opts.y || 0, opts.z || 0],
+      rotZ: opts.rotZ || 0,
+      explode: opts.explode || [0, 0, 0],
+      verts: verts,
+      faces: faces
+    };
+  }
+
+  /* =========================================================================
+   * 4. BUILD THE EXACT 3D TEMANJALAN CANE SCENE (ALL DIMENSIONS IN CM!)
+   * ========================================================================= */
+  const DEG45 = -Math.PI / 4; // Lower shaft goes +X, -Y at -45 deg (135 deg from -X handle!)
+  const SHAFT_DISPLAY_LEN = 42; // Visual proportional representation of the 90-95 cm plain shaft so handle stays crystal clear while 135 deg silhouette is unmistakable!
+  const sceneMeshes = [];
+
+  // --- STRUCTURAL PVC SHELLS (X-RAY CAPABLE) ---
+  // Main Handle Pipe: 20.0 cm (x = 0..20, center x = 10), Ø luar 4.8 cm (r = 2.4 cm)
+  sceneMeshes.push(makeCylinder({
+    x: 10.0, y: 0, z: 0, len: 20.0, r: 2.4, segs: 20,
+    color: '#38bdf8', stroke: 'rgba(125,211,252,0.42)', shell: true, alpha: 0.22,
+    explode: [0, 0, 0]
+  }));
+
+  // Thin rubber grip texture sleeve on grip zone (x = 5..18, r = 2.5 cm)
+  sceneMeshes.push(makeCylinder({
+    x: 11.5, y: 0, z: 0, len: 12.5, r: 2.5, segs: 20,
+    color: '#1e293b', stroke: 'rgba(148,163,184,0.22)', shell: true, alpha: 0.14,
+    explode: [0, 0, 0]
+  }));
+
+  // Front Tee-Y 45° Straight Body (x = 19.5..28.2, Ø luar ~5.5 cm -> r = 2.75 cm)
+  sceneMeshes.push(makeCylinder({
+    x: 23.85, y: 0, z: 0, len: 8.7, r: 2.75, segs: 20,
+    color: '#60a5fa', stroke: 'rgba(147,197,253,0.48)', shell: true, alpha: 0.24,
+    explode: [2.2, 0, 0]
+  }));
+
+  // Front Flat Dop 1.5" Cap (x = 28.2..29.0)
+  sceneMeshes.push(makeCylinder({
+    x: 28.6, y: 0, z: 0, len: 0.9, r: 2.8, segs: 20, capStart: true, capEnd: true,
+    color: '#1e3a5f', stroke: 'rgba(125,211,252,0.55)', shell: true, alpha: 0.42,
+    explode: [7.5, 0, 0]
+  }));
+
+  // 5 Ventilation Holes Ø 0.3 cm visual rings on both sides of Tee-Y (+Z and -Z)
+  for (let side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      sceneMeshes.push(makeBox({
+        x: 24.4 + i * 0.72, y: 0.9, z: side * 2.76, w: 0.3, h: 0.3, d: 0.12,
+        color: '#fbbf24', stroke: '#fde68a', explode: [2.2, 0, side * 0.4]
+      }));
+    }
+  }
+
+  // Rear Removable Dop 1.5" Cap (x = -2.4..+0.6, r = 2.7 cm)
+  sceneMeshes.push(makeCylinder({
+    x: -0.9, y: 0, z: 0, len: 3.0, r: 2.7, segs: 18, capStart: true,
+    color: '#10b981', stroke: 'rgba(110,231,183,0.55)', shell: true, alpha: 0.34,
+    compId: 'tp4056_sw', explode: [-8.5, 0, 0]
+  }));
+
+  // Tee-Y 45° Downward Branch (starts at x=22.5, y=-1.0 descending -45 deg!)
+  const branchCx = 22.5 + Math.cos(DEG45) * 3.0;
+  const branchCy = -1.0 + Math.sin(DEG45) * 3.0;
+  sceneMeshes.push(makeCylinder({
+    x: branchCx, y: branchCy, z: 0, len: 6.0, r: 2.7, segs: 18, rotZ: DEG45,
+    color: '#3b82f6', stroke: 'rgba(147,197,253,0.45)', shell: true, alpha: 0.36,
+    explode: [2.8, -2.8, 0]
+  }));
+
+  // Reducer 1.5" -> 1/2" (frustum r1=2.65 to r2=1.15 along -45 deg)
+  const redCx = 22.5 + Math.cos(DEG45) * 7.6;
+  const redCy = -1.0 + Math.sin(DEG45) * 7.6;
+  sceneMeshes.push(makeCylinder({
+    x: redCx, y: redCy, z: 0, len: 3.6, r1: 2.65, r2: 1.15, segs: 18, rotZ: DEG45, capStart: true, capEnd: true,
+    color: '#1d4ed8', stroke: 'rgba(125,211,252,0.5)',
+    explode: [5.5, -5.5, 0]
+  }));
+
+  // Plain Lower Shaft (Ø 2.1 cm -> r = 1.05 cm, 0 cables! Length 90-95 cm, displayed cleanly to bottom ferrule)
+  const shaftStartDist = 9.4;
+  const shaftCx = 22.5 + Math.cos(DEG45) * (shaftStartDist + SHAFT_DISPLAY_LEN / 2);
+  const shaftCy = -1.0 + Math.sin(DEG45) * (shaftStartDist + SHAFT_DISPLAY_LEN / 2);
+  sceneMeshes.push(makeCylinder({
+    x: shaftCx, y: shaftCy, z: 0, len: SHAFT_DISPLAY_LEN, r: 1.05, segs: 14, rotZ: DEG45, capEnd: true,
+    color: '#94a3b8', stroke: 'rgba(203,213,225,0.45)',
+    explode: [9.0, -9.0, 0]
+  }));
+  // Rubber Cane Tip Ferrule at bottom
+  const tipCx = 22.5 + Math.cos(DEG45) * (shaftStartDist + SHAFT_DISPLAY_LEN + 1.4);
+  const tipCy = -1.0 + Math.sin(DEG45) * (shaftStartDist + SHAFT_DISPLAY_LEN + 1.4);
+  sceneMeshes.push(makeCylinder({
+    x: tipCx, y: tipCy, z: 0, len: 2.8, r1: 1.25, r2: 1.35, segs: 14, rotZ: DEG45, capStart: true, capEnd: true,
+    color: '#334155', stroke: '#94a3b8',
+    explode: [10.0, -10.0, 0]
+  }));
+
+  // --- 10 INTERNAL COMPONENTS IN EXACT CM POSITIONS ---
+
+  // 1. Keping PCB #1 Rel Belah (~4.2 x 7.0 cm: two rails of 1.5 x 7.0 cm at z = ±1.35 cm, y = -0.3 cm) + Pin Headers + ESP32 DevKit V1 (5.1 x 2.8 x 1.3 cm)
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 19.3, y: -0.3, z: -1.35, w: 7.0, h: 0.18, d: 1.5,
+    color: '#16a34a', stroke: '#86efac', explode: [0.5, 4.2, -2.5]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 19.3, y: -0.3, z: 1.35, w: 7.0, h: 0.18, d: 1.5,
+    color: '#16a34a', stroke: '#86efac', explode: [0.5, 4.2, 2.5]
+  }));
+  // Pin Header Female strips (pitch 2.54 cm -> z = ±1.27 cm)
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 19.3, y: 0.15, z: -1.27, w: 4.5, h: 0.72, d: 0.28,
+    color: '#0f172a', stroke: '#64748b', explode: [0.5, 5.2, -1.0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 19.3, y: 0.15, z: 1.27, w: 4.5, h: 0.72, d: 0.28,
+    color: '#0f172a', stroke: '#64748b', explode: [0.5, 5.2, 1.0]
+  }));
+  // ESP32 DevKit V1 board (5.1 x 2.8 cm, top at y = +1.4 cm)
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 19.3, y: 0.85, z: 0, w: 5.1, h: 0.45, d: 2.8,
+    color: '#0284c7', stroke: '#7dd3fc', explode: [0.5, 7.6, 0]
+  }));
+  // ESP32 metallic RF Shield peaking to y = +1.4 cm
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_pcb1', x: 20.4, y: 1.22, z: 0, w: 1.9, h: 0.35, d: 1.8,
+    color: '#cbd5e1', stroke: '#f8fafc', explode: [0.5, 7.6, 0]
+  }));
+
+  // 2. AI-Thinker ESP32-CAM (4.0 x 2.7 x 1.1 cm) + OV2640 Lens + Elko 1000uF 16V (Ø 1.0 x 2.0 cm)
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_cam', x: 25.5, y: 0.75, z: 0, w: 4.0, h: 0.55, d: 2.7,
+    color: '#7e22ce', stroke: '#d8b4fe', explode: [5.0, 2.5, 0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'esp32_cam', x: 25.2, y: 1.15, z: 0, w: 1.7, h: 0.32, d: 1.6,
+    color: '#cbd5e1', stroke: '#f8fafc', explode: [5.0, 2.5, 0]
+  }));
+  // OV2640 Camera Lens barrel facing +X (0 deg straight ahead!)
+  sceneMeshes.push(makeCylinder({
+    compId: 'esp32_cam', x: 27.9, y: 0.75, z: 0, len: 1.1, r: 0.55, segs: 14, capEnd: true,
+    color: '#0f172a', stroke: '#38bdf8', explode: [6.2, 2.5, 0]
+  }));
+  // Elko 1000uF 16V (Ø 1.0 x 2.0 cm -> r=0.5, len=2.0) beside ESP32-CAM
+  sceneMeshes.push(makeCylinder({
+    compId: 'esp32_cam', x: 25.2, y: -0.65, z: 1.05, len: 2.0, r: 0.5, segs: 14, capStart: true, capEnd: true,
+    color: '#2563eb', stroke: '#93c5fd', explode: [4.6, -1.8, 3.2]
+  }));
+
+  // 3A. Sensor Laser VL53L0X #1 (Front 0 deg, 1.05 x 1.33 cm) directly under lens
+  sceneMeshes.push(makeBox({
+    compId: 'vl53_front', x: 27.7, y: -0.85, z: 0, w: 0.45, h: 1.05, d: 1.33,
+    color: '#6366f1', stroke: '#c7d2fe', explode: [8.8, -0.8, 0]
+  }));
+
+  // 3B. Sensor Laser VL53L0X #2 (Downward 45 deg, 1.05 x 1.33 cm) at neck belly
+  sceneMeshes.push(makeBox({
+    compId: 'vl53_down', x: 25.7, y: -2.45, z: 0, w: 1.33, h: 0.45, d: 1.05, rotZ: DEG45,
+    color: '#f59e0b', stroke: '#fef08a', explode: [5.2, -5.2, 0]
+  }));
+
+  // 4. Keping PCB #2 Utuh (3.0 x 7.0 cm) + MPU6050 (2.1 x 1.6 cm)
+  sceneMeshes.push(makeBox({
+    compId: 'mpu_pcb2', x: 12.0, y: -0.65, z: 0, w: 7.0, h: 0.2, d: 3.0,
+    color: '#15803d', stroke: '#4ade80', explode: [0, -5.5, 0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'mpu_pcb2', x: 14.0, y: -0.35, z: 0, w: 2.1, h: 0.4, d: 1.6,
+    color: '#2563eb', stroke: '#93c5fd', explode: [0, -5.5, 0]
+  }));
+  // Bright yellow X-axis arrow indicator on top of MPU6050
+  sceneMeshes.push(makeBox({
+    compId: 'mpu_pcb2', x: 14.1, y: -0.1, z: 0, w: 1.4, h: 0.12, d: 0.28,
+    color: '#fbbf24', stroke: '#fef08a', explode: [0, -5.5, 0]
+  }));
+
+  // 6. Step-Up MT3608 (3.7 x 1.7 cm) + 2x R 100k + Dioda on rear half of PCB #2
+  sceneMeshes.push(makeBox({
+    compId: 'mt3608', x: 10.6, y: -0.32, z: 0, w: 3.7, h: 0.48, d: 1.7,
+    color: '#0284c7', stroke: '#7dd3fc', explode: [0, -5.5, 2.2]
+  }));
+  // Inductor + trimpot detail on MT3608
+  sceneMeshes.push(makeBox({
+    compId: 'mt3608', x: 9.7, y: 0.1, z: 0.2, w: 0.8, h: 0.45, d: 0.8,
+    color: '#0f172a', stroke: '#64748b', explode: [0, -5.5, 2.2]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'mt3608', x: 11.7, y: 0.1, z: -0.3, w: 0.85, h: 0.45, d: 0.45,
+    color: '#eab308', stroke: '#fef08a', explode: [0, -5.5, 2.2]
+  }));
+
+  // 5. GPS NEO-6M (3.6 x 2.5 cm) + Antena Keramik GPS (2.5 x 2.5 x 0.6 cm) at TOP ROOF (Double-decker!)
+  sceneMeshes.push(makeBox({
+    compId: 'gps_ant', x: 2.5, y: 1.57, z: 0, w: 2.5, h: 0.6, d: 2.5,
+    color: '#d6b88d', stroke: '#fde68a', explode: [-1.5, 6.8, 0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'gps_ant', x: 6.0, y: 1.32, z: 0, w: 3.6, h: 0.48, d: 2.5,
+    color: '#1d4ed8', stroke: '#93c5fd', explode: [-1.5, 5.2, 0]
+  }));
+
+  // 7. Buzzer Aktif (Ø 1.2 x 0.95 cm) at upper middle beneath sound ports
+  sceneMeshes.push(makeCylY({
+    compId: 'buzzer', x: 10.8, y: 1.65, z: 0, r: 0.6, h: 0.95, segs: 14,
+    color: '#7c3aed', stroke: '#ddd6fe', explode: [0, 6.5, 0]
+  }));
+
+  // 8. 2x Tombol Pushbutton on top spine (2.0 cm apart: T1 Scan AI at x=16.5, T2 SOS at x=14.5)
+  sceneMeshes.push(makeCylY({
+    compId: 'buttons', x: 16.5, y: 2.45, z: 0, r: 0.48, h: 0.65, segs: 12,
+    color: '#0ea5e9', stroke: '#e0f2fe', explode: [0, 6.8, 0]
+  }));
+  sceneMeshes.push(makeCylY({
+    compId: 'buttons', x: 14.5, y: 2.45, z: 0, r: 0.48, h: 0.65, segs: 12,
+    color: '#f43f5e', stroke: '#fecdd3', explode: [0, 6.8, 0]
+  }));
+
+  // 9. Holder + Baterai 18650 (7.6 x 2.1 x 2.1 cm) at bottom floor of rear segment!
+  sceneMeshes.push(makeBox({
+    compId: 'bat_18650', x: 4.4, y: -0.94, z: 0, w: 7.6, h: 2.1, d: 2.1,
+    color: '#1e293b', stroke: '#64748b', alpha: 0.82, explode: [-2.8, -5.8, 0]
+  }));
+  sceneMeshes.push(makeCylinder({
+    compId: 'bat_18650', x: 4.4, y: -0.94, z: 0, len: 6.7, r: 0.92, segs: 14, capStart: true, capEnd: true,
+    color: '#059669', stroke: '#6ee7b7', explode: [-2.8, -5.8, 0]
+  }));
+
+  // 10. TP4056 Type-C (2.6 x 1.7 cm) + Sakelar ON/OFF on rear removable Dop
+  sceneMeshes.push(makeBox({
+    compId: 'tp4056_sw', x: -1.1, y: 0.65, z: -0.4, w: 2.6, h: 0.42, d: 1.7,
+    color: '#2563eb', stroke: '#93c5fd', explode: [-9.2, 0.8, 0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'tp4056_sw', x: -2.45, y: 0.65, z: -0.4, w: 0.4, h: 0.35, d: 0.9,
+    color: '#e2e8f0', stroke: '#38bdf8', explode: [-9.2, 0.8, 0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'tp4056_sw', x: -2.2, y: -0.75, z: 0.65, w: 1.1, h: 1.35, d: 0.9,
+    color: '#e11d48', stroke: '#fda4af', explode: [-9.2, -0.8, 0]
+  }));
+
+  // 11. UNIT SAKU (OUTSIDE HANDLE!): Modem WiFi USB 4G U96-A + Powerbank Saku floating separately at x=6, y=-17, z=8
+  sceneMeshes.push(makeBox({
+    compId: 'modem_pocket', x: 4.5, y: -16.5, z: 7.5, w: 9.2, h: 1.6, d: 5.5,
+    color: '#334155', stroke: '#fb923c', explode: [-2.0, -3.0, 4.0]
+  }));
+  sceneMeshes.push(makeBox({
+    compId: 'modem_pocket', x: 12.2, y: -16.5, z: 7.5, w: 6.4, h: 1.0, d: 2.7,
+    color: '#ea580c', stroke: '#fed7aa', explode: [0.5, -3.0, 4.0]
+  }));
+
+  // Label anchor points for 3D labels
+  const LABEL_ANCHORS = [
+    { compId: 'esp32_pcb1',  pt: [19.3,  1.6,  0.0], explode: [0.5, 7.6, 0],  dy: -36 },
+    { compId: 'esp32_cam',   pt: [26.0,  1.4,  0.0], explode: [5.0, 2.5, 0],  dy: -38 },
+    { compId: 'vl53_front',  pt: [28.0, -0.9,  0.0], explode: [8.8, -0.8, 0], dy:  24 },
+    { compId: 'vl53_down',   pt: [25.7, -2.8,  0.0], explode: [5.2, -5.2, 0], dy:  32 },
+    { compId: 'mpu_pcb2',    pt: [14.0, -0.7,  0.0], explode: [0, -5.5, 0],   dy:  38 },
+    { compId: 'gps_ant',     pt: [ 2.8,  1.9,  0.0], explode: [-1.5, 6.8, 0], dy: -42 },
+    { compId: 'mt3608',      pt: [10.4, -0.7,  0.0], explode: [0, -5.5, 2.2], dy:  56 },
+    { compId: 'buzzer',      pt: [10.8,  2.1,  0.0], explode: [0, 6.5, 0],    dy: -54 },
+    { compId: 'buttons',     pt: [15.5,  2.8,  0.0], explode: [0, 6.8, 0],    dy: -24 },
+    { compId: 'bat_18650',   pt: [ 4.4, -1.8,  0.0], explode: [-2.8, -5.8, 0],dy:  42 },
+    { compId: 'tp4056_sw',   pt: [-2.0,  0.2,  0.0], explode: [-9.2, 0.2, 0], dy: -26 },
+    { compId: 'modem_pocket',pt: [ 8.5, -16.5, 7.5], explode: [-0.8, -3.0, 4.0], dy: 28 }
+  ];
+
+  /* =========================================================================
+   * 5. PROJECTION, SHADING & RENDER LOOP
+   * ========================================================================= */
+  let viewW = 900, viewH = 600, dpr = 1;
+  let hitBoxes = {};
+
+  function resizeCanvas() {
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = rect.width;
+    viewH = rect.height;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvasFn = resizeCanvas;
+  window.addEventListener('resize', resizeCanvas);
+
+  // Camera transform: world (x, y, z) -> camera space (cx, cy, cz)
+  function worldToCam(p) {
+    const x = p[0] - state.panX;
+    const y = p[1] - state.panY;
+    const z = p[2];
+
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+
+    // Rotate around Y by yaw
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    // Rotate around X by pitch
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+
+    return [x1, y2, z2];
+  }
+
+  function projectCam(c) {
+    const camDist = 72;
+    const persp = camDist / (camDist - c[2]);
+    const baseScale = Math.min(viewW, viewH) * 0.0225 * state.zoom;
+    return [
+      viewW * 0.5 + c[0] * baseScale * persp,
+      viewH * 0.48 - c[1] * baseScale * persp,
+      c[2],
+      persp
+    ];
+  }
+
+  function projectWorld(p) {
+    return projectCam(worldToCam(p));
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    const n = parseInt(clean, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function shadeColor(hex, factor, alpha) {
+    const rgb = hexToRgb(hex);
+    const r = Math.min(255, Math.max(0, Math.round(rgb[0] * factor)));
+    const g = Math.min(255, Math.max(0, Math.round(rgb[1] * factor)));
+    const b = Math.min(255, Math.max(0, Math.round(rgb[2] * factor)));
+    return alpha < 0.999
+      ? 'rgba(' + r + ',' + g + ',' + b + ',' + alpha.toFixed(3) + ')'
+      : 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  const LIGHT_DIR = vNorm([0.45, 0.72, 0.52]);
+
+  function drawScene() {
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // Subtle CAD radial horizon rings & floor grid hints
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.lineWidth = 1;
+    // Draw horizontal reference axis (0 deg) through handle center
+    const ax0 = projectWorld([-8, 0, 0]);
+    const ax1 = projectWorld([46, 0, 0]);
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(ax0[0], ax0[1]);
+    ctx.lineTo(ax1[0], ax1[1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    const shellBack = [];
+    const solidFaces = [];
+    const shellFront = [];
+    hitBoxes = {};
+
+    const exp = state.explode;
+
+    for (let m = 0; m < sceneMeshes.length; m++) {
+      const mesh = sceneMeshes[m];
+      const worldVerts = [];
+      const camVerts = [];
+      const projVerts = [];
+
+      for (let i = 0; i < mesh.verts.length; i++) {
+        const wv = transformPt(mesh.verts[i], mesh.rotZ, mesh.origin, mesh.explode, exp);
+        const cv = worldToCam(wv);
+        const pv = projectCam(cv);
+        worldVerts.push(wv);
+        camVerts.push(cv);
+        projVerts.push(pv);
+
+        if (mesh.compId) {
+          let hb = hitBoxes[mesh.compId];
+          if (!hb) {
+            hb = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, zSum: 0, count: 0 };
+            hitBoxes[mesh.compId] = hb;
+          }
+          if (pv[0] < hb.minX) hb.minX = pv[0];
+          if (pv[0] > hb.maxX) hb.maxX = pv[0];
+          if (pv[1] < hb.minY) hb.minY = pv[1];
+          if (pv[1] > hb.maxY) hb.maxY = pv[1];
+          hb.zSum += cv[2];
+          hb.count += 1;
+        }
+      }
+
+      const isSelected = mesh.compId && mesh.compId === state.selectedId;
+      const isHovered = mesh.compId && mesh.compId === state.hoveredId;
+      const isTranslucent = mesh.shell && state.xray;
+      const faceAlpha = isTranslucent ? mesh.alpha : (mesh.shell ? 0.94 : mesh.alpha);
+
+      for (let f = 0; f < mesh.faces.length; f++) {
+        const idx = mesh.faces[f];
+        const p0 = projVerts[idx[0]], p1 = projVerts[idx[1]], p2 = projVerts[idx[2]];
+        // Screen-space signed area (2D winding test for front vs back face)
+        const cross2d = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+        const isFront = cross2d < 0; // CCW in screen space (y flipped)
+
+        // Skip backfaces for solid non-translucent meshes
+        if (!isTranslucent && !isFront && faceAlpha > 0.9) continue;
+
+        // Compute world normal for directional lighting
+        const e1 = vSub(worldVerts[idx[1]], worldVerts[idx[0]]);
+        const e2 = vSub(worldVerts[idx[2]], worldVerts[idx[0]]);
+        const nrm = vNorm(vCross(e1, e2));
+        let ndl = vDot(nrm, LIGHT_DIR);
+        if (!isFront) ndl = -ndl;
+        let shade = 0.42 + Math.max(0, ndl) * 0.62;
+        if (isSelected) shade *= 1.25;
+        else if (isHovered) shade *= 1.12;
+
+        let depth = 0;
+        const pts = [];
+        for (let k = 0; k < idx.length; k++) {
+          depth += camVerts[idx[k]][2];
+          pts.push(projVerts[idx[k]]);
+        }
+        depth /= idx.length;
+
+        const poly = {
+          pts: pts,
+          depth: depth,
+          fill: shadeColor(mesh.color, shade, faceAlpha),
+          stroke: isSelected ? '#fde047' : (isHovered ? '#7dd3fc' : mesh.stroke),
+          lw: isSelected ? 1.7 : (mesh.shell ? 0.8 : 0.9)
+        };
+
+        if (isTranslucent) {
+          if (isFront) shellFront.push(poly);
+          else shellBack.push(poly);
+        } else {
+          solidFaces.push(poly);
+        }
+      }
+    }
+
+    function drawList(list) {
+      list.sort(function (a, b) { return a.depth - b.depth; });
+      for (let i = 0; i < list.length; i++) {
+        const poly = list[i];
+        ctx.beginPath();
+        ctx.moveTo(poly.pts[0][0], poly.pts[0][1]);
+        for (let k = 1; k < poly.pts.length; k++) {
+          ctx.lineTo(poly.pts[k][0], poly.pts[k][1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = poly.fill;
+        ctx.fill();
+        if (poly.stroke) {
+          ctx.strokeStyle = poly.stroke;
+          ctx.lineWidth = poly.lw;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Painter's Layer Order: 1) Rear translucent PVC -> 2) Solid Internals -> 3) Front translucent PVC
+    drawList(shellBack);
+    drawList(solidFaces);
+    drawList(shellFront);
+
+    // Draw Dashed Pocket Zone Box around Modem 4G + WiFi arc to ESP32-CAM
+    drawPocketOverlay(exp);
+
+    // Draw Laser Beams (0 deg & 45 deg) and 135 deg Angle Indicator
+    if (state.showBeams) {
+      drawBeamsAndAngle(exp);
+    }
+
+    // Draw Smart 3D Component Labels
+    if (state.showLabels) {
+      drawLabels3D(exp);
+    }
+
+    // Draw bottom-right 3D Mini Axis Gizmo
+    drawAxisGizmo();
+  }
+
+  function drawPocketOverlay(exp) {
+    const pCam = projectWorld([25.5 + 5.0 * exp, 0.8 + 2.5 * exp, 0]);
+    const pMod = projectWorld([12.2 + 0.5 * exp, -15.8 - 3.0 * exp, 7.5 + 4.0 * exp]);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(pMod[0], pMod[1]);
+    ctx.quadraticCurveTo((pMod[0] + pCam[0]) * 0.5 + 28, (pMod[1] + pCam[1]) * 0.5, pCam[0], pCam[1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const midX = (pMod[0] + pCam[0]) * 0.5 + 16;
+    const midY = (pMod[1] + pCam[1]) * 0.5;
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillStyle = '#fdba74';
+    ctx.fillText('WiFi 4G (Nirkabel)', midX, midY);
+    ctx.restore();
+  }
+
+  function drawBeamsAndAngle(exp) {
+    ctx.save();
+    // 1. Front 0 deg Camera & VL53L0X #1 beam
+    const camStart = projectWorld([28.5 + 6.2 * exp, 0.75 + 2.5 * exp, 0]);
+    const camEnd = projectWorld([46.0 + 6.2 * exp, 0.75 + 2.5 * exp, 0]);
+    const lox1Start = projectWorld([28.1 + 8.8 * exp, -0.85 - 0.8 * exp, 0]);
+    const lox1End = projectWorld([46.0 + 8.8 * exp, -0.85 - 0.8 * exp, 0]);
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.moveTo(camStart[0], camStart[1]);
+    ctx.lineTo(camEnd[0], camEnd[1]);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.9)';
+    ctx.beginPath();
+    ctx.moveTo(lox1Start[0], lox1Start[1]);
+    ctx.lineTo(lox1End[0], lox1End[1]);
+    ctx.stroke();
+
+    // 2. Downward 45 deg VL53L0X #2 beam
+    const lox2Start = projectWorld([25.9 + 5.2 * exp, -2.65 - 5.2 * exp, 0]);
+    const lox2End = projectWorld([38.5 + 5.2 * exp, -15.25 - 5.2 * exp, 0]);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(lox2Start[0], lox2Start[1]);
+    ctx.lineTo(lox2End[0], lox2End[1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 3. 135 deg Angle Arc in 3D space (handle -X to shaft -45 deg)
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    const arcCenter = [22.5, -1.0, 0];
+    const arcR = 7.5;
+    for (let i = 0; i <= 20; i++) {
+      // Angle from 180 deg (PI) counter-clockwise through 270 deg to 315 deg (-45 deg) -> 135 deg sweep!
+      const ang = Math.PI + (i / 20) * (Math.PI * 0.75);
+      const pt = projectWorld([arcCenter[0] + Math.cos(ang) * arcR, arcCenter[1] + Math.sin(ang) * arcR, 0]);
+      if (i === 0) ctx.moveTo(pt[0], pt[1]);
+      else ctx.lineTo(pt[0], pt[1]);
+    }
+    ctx.stroke();
+
+    // Badges on beams & 135 deg arc
+    const arcMid = projectWorld([arcCenter[0] - 4.5, arcCenter[1] - 8.2, 0]);
+    drawPill(arcMid[0], arcMid[1], '135° (Tee-Y 45°)', '#042f2e', '#34d399', '#6ee7b7');
+    drawPill(camEnd[0], camEnd[1] - 12, '0° Lurus Depan', '#082f49', '#38bdf8', '#bae6fd');
+    drawPill(lox2End[0], lox2End[1] + 12, '45° Tangga/Lubang', '#451a03', '#fbbf24', '#fde68a');
+    ctx.restore();
+  }
+
+  function drawPill(x, y, text, bg, border, fg) {
+    ctx.font = 'bold 10.5px Consolas, monospace';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 12, ph = 18;
+    const rx = x - pw / 2, ry = y - ph / 2;
+    const r = 5;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(rx + r, ry);
+    ctx.lineTo(rx + pw - r, ry);
+    ctx.quadraticCurveTo(rx + pw, ry, rx + pw, ry + r);
+    ctx.lineTo(rx + pw, ry + ph - r);
+    ctx.quadraticCurveTo(rx + pw, ry + ph, rx + pw - r, ry + ph);
+    ctx.lineTo(rx + r, ry + ph);
+    ctx.quadraticCurveTo(rx, ry + ph, rx, ry + ph - r);
+    ctx.lineTo(rx, ry + r);
+    ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+  }
+
+  function drawLabels3D(exp) {
+    ctx.save();
+    for (let i = 0; i < LABEL_ANCHORS.length; i++) {
+      const a = LABEL_ANCHORS[i];
+      const comp = COMPONENTS.find(function (c) { return c.id === a.compId; });
+      if (!comp) continue;
+      const wpt = [
+        a.pt[0] + a.explode[0] * exp,
+        a.pt[1] + a.explode[1] * exp,
+        a.pt[2] + a.explode[2] * exp
+      ];
+      const sp = projectWorld(wpt);
+      const lx = sp[0];
+      const ly = sp[1] + a.dy;
+      const sel = state.selectedId === comp.id;
+
+      ctx.strokeStyle = sel ? '#fde047' : 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = sel ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(sp[0], sp[1]);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+
+      ctx.fillStyle = sel ? '#fde047' : comp.color;
+      ctx.beginPath();
+      ctx.arc(sp[0], sp[1], sel ? 3.5 : 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawPill(
+        lx, ly, comp.shortLabel,
+        sel ? 'rgba(30, 58, 138, 0.96)' : 'rgba(7, 13, 25, 0.88)',
+        sel ? '#fde047' : comp.color,
+        sel ? '#fef08a' : '#e2e8f0'
+      );
+    }
+    ctx.restore();
+  }
+
+  function drawAxisGizmo() {
+    const gx = viewW - 56, gy = viewH - 52;
+    const axes = [
+      { v: [1, 0, 0], c: '#38bdf8', l: '+X Depan' },
+      { v: [0, 1, 0], c: '#34d399', l: '+Y Atas' },
+      { v: [0, 0, 1], c: '#fbbf24', l: '+Z' }
+    ];
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 13, 25, 0.78)';
+    ctx.strokeStyle = 'rgba(125, 178, 255, 0.25)';
+    ctx.beginPath();
+    ctx.arc(gx, gy, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+
+    axes.forEach(function (ax) {
+      const x1 = ax.v[0] * cy + ax.v[2] * sy;
+      const z1 = -ax.v[0] * sy + ax.v[2] * cy;
+      const y2 = ax.v[1] * cp - z1 * sp;
+      const ex = gx + x1 * 24;
+      const ey = gy - y2 * 24;
+      ctx.strokeStyle = ax.c;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.fillStyle = ax.c;
+      ctx.font = 'bold 9px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ax.l.split(' ')[0], ex + (ex - gx) * 0.32, ey + (ey - gy) * 0.32 + 3);
+    });
+    ctx.restore();
+  }
+
+  // Smooth animation loop
+  function tick() {
+    state.yaw += (state.targetYaw - state.yaw) * 0.14;
+    state.pitch += (state.targetPitch - state.pitch) * 0.14;
+    state.zoom += (state.targetZoom - state.zoom) * 0.14;
+    state.panX += (state.targetPanX - state.panX) * 0.14;
+    state.panY += (state.targetPanY - state.panY) * 0.14;
+
+    if (document.getElementById('tab-3d').classList.contains('active')) {
+      drawScene();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================================
+   * 6. 3D INTERACTIONS (DRAG 360, ZOOM, PRESETS, EXPLODE, INSPECTOR)
+   * ========================================================================= */
+  function hitTest(mx, my) {
+    let bestId = null;
+    let bestScore = Infinity;
+    const keys = Object.keys(hitBoxes);
+    for (let i = 0; i < keys.length; i++) {
+      const id = keys[i];
+      const hb = hitBoxes[id];
+      const pad = 8;
+      if (mx >= hb.minX - pad && mx <= hb.maxX + pad && my >= hb.minY - pad && my <= hb.maxY + pad) {
+        const area = Math.max(1, (hb.maxX - hb.minX) * (hb.maxY - hb.minY));
+        const cx = (hb.minX + hb.maxX) * 0.5;
+        const cy = (hb.minY + hb.maxY) * 0.5;
+        const dist = Math.hypot(mx - cx, my - cy);
+        const score = dist + Math.sqrt(area) * 0.25;
+        if (score < bestScore) {
+          bestScore = score;
+          bestId = id;
+        }
+      }
+    }
+    return bestId;
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    state.dragging = true;
+    state.dragDist = 0;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (state.dragging) {
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.dragDist += Math.hypot(dx, dy);
+      state.targetYaw -= dx * 0.0085;
+      state.targetPitch = Math.max(-1.52, Math.min(1.52, state.targetPitch + dy * 0.0085));
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.viewName = 'Kustom 360°';
+      updateHud();
+      hoverTip.style.display = 'none';
+    } else {
+      const hid = hitTest(mx, my);
+      state.hoveredId = hid;
+      if (hid) {
+        const comp = COMPONENTS.find(function (c) { return c.id === hid; });
+        if (comp) {
+          hoverTip.textContent = '#' + comp.num + ' ' + comp.name + ' — Klik untuk inspeksi';
+          hoverTip.style.left = Math.min(viewW - 240, mx + 14) + 'px';
+          hoverTip.style.top = Math.max(12, my - 28) + 'px';
+          hoverTip.style.display = 'block';
+          canvas.style.cursor = 'pointer';
+          return;
+        }
+      }
+      hoverTip.style.display = 'none';
+      canvas.style.cursor = 'grab';
+    }
+  });
+
+  canvas.addEventListener('pointerup', function (e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    if (state.dragging && state.dragDist < 6) {
+      const hit = hitTest(mx, my);
+      if (hit) selectComponent(hit);
+    }
+    state.dragging = false;
+  });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 0.9 : 1.11;
+    state.targetZoom = Math.max(0.42, Math.min(3.2, state.targetZoom * factor));
+    updateHud();
+  }, { passive: false });
+
+  // Camera Presets
+  const PRESETS = {
+    iso:    { yaw: -0.56, pitch:  0.30, zoom: 1.05, panX: 16.5, panY: -5.5, label: 'Isometrik' },
+    side:   { yaw:  0.00, pitch:  0.00, zoom: 1.05, panX: 18.0, panY: -6.5, label: 'Samping (135°)' },
+    top:    { yaw:  0.00, pitch:  1.50, zoom: 1.25, panX: 14.5, panY:  0.0, label: 'Atas (Punggung)' },
+    front:  { yaw: -1.57, pitch:  0.05, zoom: 1.35, panX: 20.0, panY: -2.0, label: 'Depan (Moncong)' },
+    back:   { yaw:  1.57, pitch:  0.05, zoom: 1.35, panX: 10.0, panY: -1.0, label: 'Belakang (Dop)' },
+    bottom: { yaw:  0.00, pitch: -1.50, zoom: 1.25, panX: 15.0, panY:  0.0, label: 'Bawah (Leher 45°)' },
+    handle: { yaw: -0.35, pitch:  0.22, zoom: 1.72, panX: 13.5, panY:  0.2, label: 'Fokus Gagang 20 cm' }
+  };
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    state.targetYaw = p.yaw;
+    state.targetPitch = p.pitch;
+    state.targetZoom = p.zoom;
+    state.targetPanX = p.panX;
+    state.targetPanY = p.panY;
+    state.viewName = p.label;
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === key);
+    });
+    updateHud();
+  }
+
+  document.querySelectorAll('[data-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyPreset(btn.getAttribute('data-view'));
+    });
+  });
+
+  // Toggles
+  const btnXray = document.getElementById('btnXray');
+  btnXray.addEventListener('click', function () {
+    state.xray = !state.xray;
+    btnXray.textContent = 'X-Ray Pipa PVC: ' + (state.xray ? 'ON' : 'OFF');
+    btnXray.classList.toggle('toggle-on', state.xray);
+  });
+
+  const btnLabels = document.getElementById('btnLabels');
+  btnLabels.addEventListener('click', function () {
+    state.showLabels = !state.showLabels;
+    btnLabels.textContent = 'Label 3D: ' + (state.showLabels ? 'ON' : 'OFF');
+    btnLabels.classList.toggle('toggle-on', state.showLabels);
+  });
+
+  const btnBeams = document.getElementById('btnBeams');
+  btnBeams.addEventListener('click', function () {
+    state.showBeams = !state.showBeams;
+    btnBeams.textContent = 'Laser & 135°: ' + (state.showBeams ? 'ON' : 'OFF');
+    btnBeams.classList.toggle('toggle-on', state.showBeams);
+  });
+
+  // Explode Slider
+  const explodeSlider = document.getElementById('explodeSlider');
+  const explodeVal = document.getElementById('explodeVal');
+
+  function setExplode(pct) {
+    explodeSlider.value = pct;
+    state.explode = pct / 100;
+    explodeVal.textContent = pct + '%';
+  }
+
+  explodeSlider.addEventListener('input', function () {
+    setExplode(Number(explodeSlider.value));
+  });
+  document.getElementById('btnExplode0').addEventListener('click', function () { setExplode(0); });
+  document.getElementById('btnExplode55').addEventListener('click', function () { setExplode(55); });
+  document.getElementById('btnExplode100').addEventListener('click', function () { setExplode(100); });
+
+  // Zoom Buttons
+  document.getElementById('btnZoomIn').addEventListener('click', function () {
+    state.targetZoom = Math.min(3.2, state.targetZoom * 1.18);
+    updateHud();
+  });
+  document.getElementById('btnZoomOut').addEventListener('click', function () {
+    state.targetZoom = Math.max(0.42, state.targetZoom * 0.85);
+    updateHud();
+  });
+  document.getElementById('btnZoomReset').addEventListener('click', function () {
+    applyPreset('iso');
+  });
+
+  function updateHud() {
+    hudCam.textContent =
+      'POV: ' + state.viewName +
+      ' · Zoom ' + Math.round(state.targetZoom * 100) + '%' +
+      ' · Drag 360° / Scroll / Klik Komponen';
+  }
+
+  // Inspector & Component Quick List
+  const compListEl = document.getElementById('compList');
+  const inspName = document.getElementById('inspName');
+  const inspZoneBadge = document.getElementById('inspZoneBadge');
+  const inspDim = document.getElementById('inspDim');
+  const inspPos = document.getElementById('inspPos');
+  const inspFit = document.getElementById('inspFit');
+  const inspRole = document.getElementById('inspRole');
+  const inspRule = document.getElementById('inspRule');
+
+  function selectComponent(id) {
+    const comp = COMPONENTS.find(function (c) { return c.id === id; });
+    if (!comp) return;
+    state.selectedId = id;
+    inspName.textContent = '#' + comp.num + ' — ' + comp.name;
+    inspZoneBadge.textContent = comp.zone;
+    inspZoneBadge.className = 'zone-badge ' + (comp.zoneClass || '');
+    inspDim.textContent = comp.dim;
+    inspPos.textContent = comp.pos;
+    inspFit.textContent = comp.fit;
+    inspRole.textContent = comp.role;
+    inspRule.textContent = comp.rule;
+
+    document.querySelectorAll('.comp-item').forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-comp') === id);
+    });
+  }
+
+  COMPONENTS.forEach(function (c) {
+    const btn = document.createElement('button');
+    btn.className = 'comp-item';
+    btn.setAttribute('data-comp', c.id);
+    btn.innerHTML =
+      '<span class="comp-item-main">' +
+        '<span class="comp-dot" style="background:' + c.color + ';"></span>' +
+        '<span class="comp-item-name">#' + c.num + ' ' + c.shortLabel + '</span>' +
+      '</span>' +
+      '<span class="comp-item-dim">' + (c.zoneClass === 'pocket' ? 'Saku' : c.zone.split(' ')[0]) + '</span>';
+    btn.addEventListener('click', function () {
+      selectComponent(c.id);
+    });
+    compListEl.appendChild(btn);
+  });
+
+  // Boot
+  resizeCanvas();
+  selectComponent('esp32_pcb1');
+  updateHud();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
